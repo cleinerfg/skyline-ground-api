@@ -23,4 +23,7 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
             ProjectType type,
             LocalDate startDate
     );
+
+    @Query("SELECT p.id FROM Project p WHERE p.externalId = :externalId")
+    Optional<Long> findIdByExternalId(UUID externalId);
 }
