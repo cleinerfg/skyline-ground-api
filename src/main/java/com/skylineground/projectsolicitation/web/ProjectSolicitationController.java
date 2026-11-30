@@ -1,0 +1,45 @@
+package com.skylineground.projectsolicitation.web;
+
+import com.skylineground.projectsolicitation.dto.CreateProjectSolicitationResponse;
+import com.skylineground.projectsolicitation.service.CreateProjectSolicitationService;
+import com.skylineground.projectsolicitation.web.doc.CreateProjectSolicitationDoc;
+import com.skylineground.shared.security.SecurityContextService;
+import com.skylineground.shared.security.jwt.TokenPayload;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+import java.util.UUID;
+
+@Tag(name = "Project Solicitations", description = "Endpoints responsible for project solicitations")
+@RestController
+@RequestMapping(value = "/api/v1/projects/{projectExternalId}", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequiredArgsConstructor
+public class ProjectSolicitationController {
+
+    private final CreateProjectSolicitationService createService;
+    private final SecurityContextService securityContextService;
+
+    @CreateProjectSolicitationDoc
+    @PostMapping("/solicitations")
+    public ResponseEntity<CreateProjectSolicitationResponse> create(@PathVariable UUID projectExternalId) {
+        TokenPayload payload = securityContextService.getAuthenticatedPayload();
+        CreateProjectSolicitationResponse response =
+                createService.execute(payload.externalId(), projectExternalId);
+
+        URI uri = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.externalId())
+                .toUri();
+
+        return ResponseEntity.created(uri).body(response);
+    }
+}
