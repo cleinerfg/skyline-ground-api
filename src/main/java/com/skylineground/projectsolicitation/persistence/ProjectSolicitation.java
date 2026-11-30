@@ -75,7 +75,7 @@ public class ProjectSolicitation {
         this.reviewedAt = OffsetDateTime.now(ZoneOffset.UTC);
     }
 
-    public void cancelRequest() {
+    public void cancel() {
         this.status = ProjectSolicitationStatus.CANCELED;
     }
 }
