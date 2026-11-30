@@ -1,7 +1,9 @@
 package com.skylineground.projectsolicitation.web;
 
 import com.skylineground.projectsolicitation.dto.CreateProjectSolicitationResponse;
+import com.skylineground.projectsolicitation.service.CancelProjectSolicitationService;
 import com.skylineground.projectsolicitation.service.CreateProjectSolicitationService;
+import com.skylineground.projectsolicitation.web.doc.CancelProjectSolicitationDoc;
 import com.skylineground.projectsolicitation.web.doc.CreateProjectSolicitationDoc;
 import com.skylineground.shared.security.SecurityContextService;
 import com.skylineground.shared.security.jwt.TokenPayload;
@@ -9,10 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
@@ -25,6 +24,7 @@ import java.util.UUID;
 public class ProjectSolicitationController {
 
     private final CreateProjectSolicitationService createService;
+    private final CancelProjectSolicitationService cancelService;
     private final SecurityContextService securityContextService;
 
     @CreateProjectSolicitationDoc
@@ -44,5 +44,17 @@ public class ProjectSolicitationController {
                 .toUri();
 
         return ResponseEntity.created(uri).body(response);
+    }
+
+    @CancelProjectSolicitationDoc
+    @PatchMapping("/solicitations/{solicitationExternalId}")
+    public ResponseEntity<Void> cancel(
+            @PathVariable UUID solicitationExternalId
+    ) {
+        TokenPayload payload = securityContextService.getAuthenticatedPayload();
+
+        cancelService.execute(payload.externalId(), solicitationExternalId);
+
+        return ResponseEntity.noContent().build();
     }
 }
