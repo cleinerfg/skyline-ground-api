@@ -34,7 +34,10 @@ public enum ErrorCode {
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, ErrorCategory.SECURITY),
 
     // Project
-    PROJECT_ALREADY_EXISTS(HttpStatus.CONFLICT, ErrorCategory.BUSINESS_RULE_VIOLATION);
+    PROJECT_ALREADY_EXISTS(HttpStatus.CONFLICT, ErrorCategory.BUSINESS_RULE_VIOLATION),
+
+    // Project Solicitation
+    PROJECT_SOLICITATION_ALREADY_PENDING(HttpStatus.CONFLICT, ErrorCategory.BUSINESS_RULE_VIOLATION);
 
     private final HttpStatus status;
     private final ErrorCategory category;
