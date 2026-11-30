@@ -20,7 +20,7 @@ import java.util.UUID;
 
 @Tag(name = "Project Solicitations", description = "Endpoints responsible for project solicitations")
 @RestController
-@RequestMapping(value = "/api/v1/projects/{projectExternalId}", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/api/v1", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class ProjectSolicitationController {
 
@@ -28,15 +28,18 @@ public class ProjectSolicitationController {
     private final SecurityContextService securityContextService;
 
     @CreateProjectSolicitationDoc
-    @PostMapping("/solicitations")
-    public ResponseEntity<CreateProjectSolicitationResponse> create(@PathVariable UUID projectExternalId) {
+    @PostMapping("/projects/{projectExternalId}/solicitations")
+    public ResponseEntity<CreateProjectSolicitationResponse> create(
+            @PathVariable UUID projectExternalId
+    ) {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
+
         CreateProjectSolicitationResponse response =
                 createService.execute(payload.externalId(), projectExternalId);
 
         URI uri = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
+                .fromCurrentContextPath()
+                .path("/api/v1/solicitations/{id}")
                 .buildAndExpand(response.externalId())
                 .toUri();
 
