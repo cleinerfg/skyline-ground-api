@@ -2,11 +2,13 @@ package com.skylineground.modules.project.persistence;
 
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.constant.ProjectStatus;
-import com.skylineground.modules.project.constant.ProjectType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.*;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -39,12 +41,6 @@ public class Project {
     @Setter
     @Column(name = "description")
     private String description;
-
-    @NotNull
-    @Setter
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "type", nullable = false, columnDefinition = "project_type")
-    private ProjectType type;
 
     @NotNull
     @Setter
@@ -83,7 +79,6 @@ public class Project {
             UUID externalId,
             String name,
             String description,
-            ProjectType type,
             LocalDate startDate,
             LocalDate expectedEndDate,
             User creator
@@ -91,7 +86,6 @@ public class Project {
         this.externalId = externalId;
         this.name = name;
         this.description = description;
-        this.type = type;
         this.startDate = startDate;
         this.expectedEndDate = expectedEndDate;
         this.creator = creator;

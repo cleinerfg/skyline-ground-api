@@ -5,7 +5,6 @@ import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.identity.user.persistence.UserRepository;
 import com.skylineground.modules.project.ProjectMapper;
-import com.skylineground.modules.project.constant.ProjectType;
 import com.skylineground.modules.project.dto.CreateProjectRequest;
 import com.skylineground.modules.project.dto.ProjectResponse;
 import com.skylineground.modules.project.exception.ProjectAlreadyExistsException;
@@ -67,7 +66,6 @@ class CreateProjectServiceTest {
         when(projectRepository.findDuplicate(
                 creatorExternalId,
                 request.name(),
-                request.type(),
                 request.startDate()
         )).thenReturn(Optional.empty());
 
@@ -87,7 +85,6 @@ class CreateProjectServiceTest {
         verify(projectRepository).findDuplicate(
                 creatorExternalId,
                 request.name(),
-                request.type(),
                 request.startDate()
         );
         verify(uuidGenerator).generate();
@@ -133,7 +130,6 @@ class CreateProjectServiceTest {
         when(projectRepository.findDuplicate(
                 creatorExternalId,
                 request.name(),
-                request.type(),
                 request.startDate())
         ).thenReturn(Optional.of(existingProjectId));
 
@@ -145,7 +141,6 @@ class CreateProjectServiceTest {
         verify(projectRepository).findDuplicate(
                 creatorExternalId,
                 request.name(),
-                request.type(),
                 request.startDate()
         );
         verifyNoMoreInteractions(projectRepository);
@@ -160,7 +155,6 @@ class CreateProjectServiceTest {
     private CreateProjectRequest createProjectRequest(LocalDate startDate, LocalDate expectedEndDate) {
         return CreateProjectRequest.builder()
                 .name("Skyline Tower")
-                .type(ProjectType.BUILD)
                 .startDate(startDate)
                 .expectedEndDate(expectedEndDate)
                 .build();

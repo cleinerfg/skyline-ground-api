@@ -4,7 +4,6 @@ CREATE TABLE project
     external_id       UUID           NOT NULL DEFAULT gen_random_uuid(),
     name              VARCHAR(255)   NOT NULL,
     description       TEXT,
-    type              project_type   NOT NULL,
     status            project_status NOT NULL DEFAULT 'PLANNING',
     start_date        DATE           NOT NULL,
     expected_end_date DATE,
@@ -29,7 +28,7 @@ CREATE TABLE project
     )
 );
 
-CREATE INDEX idx_project_status_type ON project (status, type);
+CREATE INDEX idx_project_status ON project (status);
 
-CREATE UNIQUE INDEX uk_project_creator_name_type_start
-    ON project (creator_id, lower(name), type, start_date);
+CREATE UNIQUE INDEX uk_project_creator_name_start
+    ON project (creator_id, lower(name), start_date);

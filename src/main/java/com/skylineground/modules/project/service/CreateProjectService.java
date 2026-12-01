@@ -39,7 +39,6 @@ public class CreateProjectService {
         projectRepository.findDuplicate(
                 creatorExternalId,
                 request.name(),
-                request.type(),
                 request.startDate()
         ).ifPresent(existingId -> {
             throw new ProjectAlreadyExistsException(existingId);
