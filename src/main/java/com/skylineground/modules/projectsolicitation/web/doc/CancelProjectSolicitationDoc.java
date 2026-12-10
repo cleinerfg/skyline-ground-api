@@ -20,5 +20,6 @@ import java.lang.annotation.Target;
 @ApiResponse(responseCode = "204", description = "Project solicitation successfully canceled")
 @ApiResponse(responseCode = "403", description = "User is not authorized to cancel this solicitation", content = @Content)
 @ApiResponse(responseCode = "404", description = "Project solicitation not found", content = @Content)
+@ApiResponse(responseCode = "409", description = "Project solicitation is not pending", content = @Content)
 public @interface CancelProjectSolicitationDoc {
 }
