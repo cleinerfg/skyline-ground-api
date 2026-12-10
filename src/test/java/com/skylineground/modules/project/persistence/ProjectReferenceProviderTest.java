@@ -1,7 +1,5 @@
-
 package com.skylineground.modules.project.persistence;
 
-import com.skylineground.modules.project.cache.CachedProjectIdProvider;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,14 +10,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ProjectReferenceProviderTest {
-
-    @Mock
-    private CachedProjectIdProvider cachedProjectIdProvider;
 
     @Mock
     private EntityManager entityManager;
@@ -28,35 +23,16 @@ class ProjectReferenceProviderTest {
     private ProjectReferenceProvider provider;
 
     @Test
-    void shouldReturnProjectReferenceWhenProjectExists() {
-        UUID externalId = UUID.randomUUID();
-        Long projectId = 1L;
-        Project expectedProject = new Project();
+    void shouldProvideProjectReference() {
+        var id = UUID.randomUUID();
+        var project = new Project();
 
-        when(cachedProjectIdProvider.byExternalId(externalId))
-                .thenReturn(projectId);
+        when(entityManager.getReference(Project.class, id))
+                .thenReturn(project);
 
-        when(entityManager.getReference(Project.class, projectId))
-                .thenReturn(expectedProject);
+        var result = provider.provide(id);
 
-        Project result = provider.provide(externalId);
-
-        assertThat(result).isSameAs(expectedProject);
-
-        verify(cachedProjectIdProvider).byExternalId(externalId);
-        verify(entityManager).getReference(Project.class, projectId);
-    }
-
-    @Test
-    void shouldNotReturnProjectReferenceWhenCacheFails() {
-        UUID externalId = UUID.randomUUID();
-
-        when(cachedProjectIdProvider.byExternalId(externalId))
-                .thenThrow(new RuntimeException());
-
-        assertThatThrownBy(() -> provider.provide(externalId))
-                .isInstanceOf(RuntimeException.class);
-
-        verifyNoInteractions(entityManager);
+        assertThat(result).isSameAs(project);
+        verify(entityManager).getReference(Project.class, id);
     }
 }

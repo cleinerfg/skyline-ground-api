@@ -14,7 +14,7 @@ public class ProjectAlreadyExistsException extends AppException {
     public ProjectAlreadyExistsException(UUID existingProjectId) {
 
         super(ErrorCode.PROJECT_ALREADY_EXISTS,
-                "A project with the same details already exists with externalId: " + existingProjectId
+                "A project with the same details already exists with id: " + existingProjectId
         );
         this.existingProjectId = existingProjectId;
     }

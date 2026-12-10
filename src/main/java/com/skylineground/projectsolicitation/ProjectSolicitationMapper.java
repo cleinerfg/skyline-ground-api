@@ -12,13 +12,13 @@ public class ProjectSolicitationMapper {
 
     public CreateProjectSolicitationResponse toCreateResponse(
             ProjectSolicitation entity,
-            UUID userExternalId,
-            UUID projectExternalId
+            UUID userId,
+            UUID projectId
     ) {
         return CreateProjectSolicitationResponse.builder()
-                .externalId(entity.getExternalId())
-                .projectId(projectExternalId)
-                .userId(userExternalId)
+                .id(entity.getId())
+                .projectId(projectId)
+                .userId(userId)
                 .status(entity.getStatus())
                 .createdAt(entity.getCreatedAt())
                 .build();

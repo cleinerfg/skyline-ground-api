@@ -28,32 +28,32 @@ public class ProjectSolicitationController {
     private final SecurityContextService securityContextService;
 
     @CreateProjectSolicitationDoc
-    @PostMapping("/projects/{projectExternalId}/solicitations")
+    @PostMapping("/projects/{projectId}/solicitations")
     public ResponseEntity<CreateProjectSolicitationResponse> create(
-            @PathVariable UUID projectExternalId
+            @PathVariable UUID projectId
     ) {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
 
         CreateProjectSolicitationResponse response =
-                createService.execute(payload.externalId(), projectExternalId);
+                createService.execute(payload.id(), projectId);
 
         URI uri = ServletUriComponentsBuilder
                 .fromCurrentContextPath()
                 .path("/api/v1/solicitations/{id}")
-                .buildAndExpand(response.externalId())
+                .buildAndExpand(response.id())
                 .toUri();
 
         return ResponseEntity.created(uri).body(response);
     }
 
     @CancelProjectSolicitationDoc
-    @PatchMapping("/solicitations/{solicitationExternalId}")
+    @PatchMapping("/solicitations/{id}")
     public ResponseEntity<Void> cancel(
-            @PathVariable UUID solicitationExternalId
+            @PathVariable UUID id
     ) {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
 
-        cancelService.execute(payload.externalId(), solicitationExternalId);
+        cancelService.execute(payload.id(), id);
 
         return ResponseEntity.noContent().build();
     }

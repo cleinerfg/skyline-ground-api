@@ -7,11 +7,11 @@ import java.util.UUID;
 
 public class ProjectSolicitationAlreadyPendingException extends AppException {
 
-    public ProjectSolicitationAlreadyPendingException(UUID projectExternalId) {
+    public ProjectSolicitationAlreadyPendingException(UUID projectId) {
         super(
                 ErrorCode.PROJECT_SOLICITATION_ALREADY_PENDING,
                 "A pending project solicitation already exists for project '%s'."
-                        .formatted(projectExternalId)
+                        .formatted(projectId)
         );
     }
 }

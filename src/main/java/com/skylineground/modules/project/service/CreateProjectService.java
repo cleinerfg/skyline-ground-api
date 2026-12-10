@@ -30,14 +30,14 @@ public class CreateProjectService {
     private final ProjectMapper mapper;
 
     @Transactional
-    public ProjectResponse execute(UUID creatorExternalId, CreateProjectRequest request) {
+    public ProjectResponse execute(UUID creatorId, CreateProjectRequest request) {
         validateDates(
                 request.startDate(),
                 request.expectedEndDate()
         );
 
         projectRepository.findDuplicate(
-                creatorExternalId,
+                creatorId,
                 request.name(),
                 request.startDate()
         ).ifPresent(existingId -> {
@@ -45,13 +45,13 @@ public class CreateProjectService {
         });
 
 
-        User creator = userReferenceProvider.provide(creatorExternalId);
+        User creator = userReferenceProvider.provide(creatorId);
 
         Project project = mapper.toEntity(uuidGenerator.generate(), request, creator);
         Project savedProject = projectRepository.save(project);
 
         UserSummary creatorSummary = userRepository
-                .findSummaryByExternalId(creatorExternalId);
+                .findSummaryById(creatorId);
 
         return mapper.toResponse(
                 savedProject,

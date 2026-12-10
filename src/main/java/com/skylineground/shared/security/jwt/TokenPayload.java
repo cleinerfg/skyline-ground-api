@@ -7,7 +7,7 @@ import java.util.UUID;
 
 @Builder
 public record TokenPayload(
-        UUID externalId,
+        UUID id,
         SystemRole systemRole
 ) {
 }

@@ -40,20 +40,19 @@ class CancelProjectSolicitationServiceTest {
     @InjectMocks
     private CancelProjectSolicitationService service;
 
-    private final UUID userExternalId = UUID.randomUUID();
-    private final UUID solicitationExternalId = UUID.randomUUID();
-    private final Long userId = 1L;
+    private final UUID userId = UUID.randomUUID();
+    private final UUID solicitationId = UUID.randomUUID();
 
     @Test
     void shouldCancelSolicitationWhenPendingAndOwnedByUser() {
-        when(userReferenceProvider.provide(userExternalId)).thenReturn(user);
-        when(projectSolicitationRepository.findByExternalId(solicitationExternalId))
+        when(userReferenceProvider.provide(userId)).thenReturn(user);
+        when(projectSolicitationRepository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
         when(user.getId()).thenReturn(userId);
         when(solicitation.getUser()).thenReturn(user);
         when(solicitation.getStatus()).thenReturn(ProjectSolicitationStatus.PENDING);
 
-        service.execute(userExternalId, solicitationExternalId);
+        service.execute(userId, solicitationId);
 
         verify(solicitation).cancel();
     }
@@ -62,14 +61,14 @@ class CancelProjectSolicitationServiceTest {
     void shouldThrowUnauthorizedAccessExceptionWhenSolicitationBelongsToAnotherUser() {
         User owner = mock(User.class);
 
-        when(userReferenceProvider.provide(userExternalId)).thenReturn(user);
-        when(projectSolicitationRepository.findByExternalId(solicitationExternalId))
+        when(userReferenceProvider.provide(userId)).thenReturn(user);
+        when(projectSolicitationRepository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
         when(user.getId()).thenReturn(userId);
         when(solicitation.getUser()).thenReturn(owner);
-        when(owner.getId()).thenReturn(2L);
+        when(owner.getId()).thenReturn(UUID.randomUUID());
 
-        assertThatThrownBy(() -> service.execute(userExternalId, solicitationExternalId))
+        assertThatThrownBy(() -> service.execute(userId, solicitationId))
                 .isInstanceOf(UnauthorizedAccessException.class);
 
         verify(solicitation, never()).cancel();
@@ -77,15 +76,15 @@ class CancelProjectSolicitationServiceTest {
 
     @Test
     void shouldThrowProjectSolicitationNotPendingExceptionWhenStatusIsNotPending() {
-        when(userReferenceProvider.provide(userExternalId)).thenReturn(user);
-        when(projectSolicitationRepository.findByExternalId(solicitationExternalId))
+        when(userReferenceProvider.provide(userId)).thenReturn(user);
+        when(projectSolicitationRepository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
         when(user.getId()).thenReturn(userId);
         when(solicitation.getUser()).thenReturn(user);
         when(solicitation.getStatus()).thenReturn(ProjectSolicitationStatus.APPROVED);
-        when(solicitation.getExternalId()).thenReturn(solicitationExternalId);
+        when(solicitation.getId()).thenReturn(solicitationId);
 
-        assertThatThrownBy(() -> service.execute(userExternalId, solicitationExternalId))
+        assertThatThrownBy(() -> service.execute(userId, solicitationId))
                 .isInstanceOf(ProjectSolicitationNotPendingException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.PROJECT_SOLICITATION_NOT_PENDING);
@@ -95,11 +94,11 @@ class CancelProjectSolicitationServiceTest {
 
     @Test
     void shouldThrowResourceNotFoundWhenSolicitationDoesNotExist() {
-        when(userReferenceProvider.provide(userExternalId)).thenReturn(user);
-        when(projectSolicitationRepository.findByExternalId(solicitationExternalId))
+        when(userReferenceProvider.provide(userId)).thenReturn(user);
+        when(projectSolicitationRepository.findById(solicitationId))
                 .thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.execute(userExternalId, solicitationExternalId))
+        assertThatThrownBy(() -> service.execute(userId, solicitationId))
                 .isInstanceOf(AppException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);

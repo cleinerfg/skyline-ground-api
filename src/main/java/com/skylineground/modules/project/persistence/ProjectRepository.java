@@ -7,20 +7,17 @@ import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ProjectRepository extends JpaRepository<Project, Long> {
+public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     @Query("""
-            SELECT p.externalId FROM Project p
-            WHERE p.creator.externalId = :creatorExternalId
+            SELECT p.id FROM Project p
+            WHERE p.creator.id = :creatorId
               AND lower(p.name) = lower(:name)
               AND p.startDate = :startDate
             """)
     Optional<UUID> findDuplicate(
-            UUID creatorExternalId,
+            UUID creatorId,
             String name,
             LocalDate startDate
     );
-
-    @Query("SELECT p.id FROM Project p WHERE p.externalId = :externalId")
-    Optional<Long> findIdByExternalId(UUID externalId);
 }

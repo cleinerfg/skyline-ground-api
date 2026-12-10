@@ -28,15 +28,15 @@ public class CreateProjectSolicitationService {
     private final ProjectSolicitationMapper mapper;
 
     @Transactional
-    public CreateProjectSolicitationResponse execute(UUID userExternalId, UUID projectExternalId) {
+    public CreateProjectSolicitationResponse execute(UUID userId, UUID projectId) {
 
-        User user = userReferenceProvider.provide(userExternalId);
-        Project project = projectReferenceProvider.provide(projectExternalId);
+        User user = userReferenceProvider.provide(userId);
+        Project project = projectReferenceProvider.provide(projectId);
 
-        validatePendingSolicitation(user, project, projectExternalId);
+        validatePendingSolicitation(user, project, projectId);
 
         ProjectSolicitation solicitation = ProjectSolicitation.builder()
-                .externalId(uuidGenerator.generate())
+                .id(uuidGenerator.generate())
                 .project(project)
                 .user(user)
                 .build();
@@ -45,12 +45,12 @@ public class CreateProjectSolicitationService {
 
         return mapper.toCreateResponse(
                 savedSolicitation,
-                userExternalId,
-                projectExternalId
+                userId,
+                projectId
         );
     }
 
-    private void validatePendingSolicitation(User user, Project project, UUID projectExternalId) {
+    private void validatePendingSolicitation(User user, Project project, UUID projectId) {
         boolean alreadyExists = projectSolicitationRepository.existsByUserAndProjectAndStatus(
                 user.getId(),
                 project.getId(),
@@ -58,7 +58,7 @@ public class CreateProjectSolicitationService {
         );
 
         if (alreadyExists) {
-            throw new ProjectSolicitationAlreadyPendingException(projectExternalId);
+            throw new ProjectSolicitationAlreadyPendingException(projectId);
         }
     }
 }

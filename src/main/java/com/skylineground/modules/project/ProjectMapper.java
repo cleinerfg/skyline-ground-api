@@ -12,9 +12,9 @@ import java.util.UUID;
 @Component
 public class ProjectMapper {
 
-    public Project toEntity(UUID externalId, CreateProjectRequest request, User creator) {
+    public Project toEntity(UUID id, CreateProjectRequest request, User creator) {
         return Project.builder()
-                .externalId(externalId)
+                .id(id)
                 .name(request.name())
                 .description(request.description())
                 .startDate(request.startDate())
@@ -25,7 +25,7 @@ public class ProjectMapper {
 
     public ProjectResponse toResponse(Project entity, UserSummary creatorSummary) {
         return ProjectResponse.builder()
-                .externalId(entity.getExternalId())
+                .id(entity.getId())
                 .name(entity.getName())
                 .description(entity.getDescription())
                 .status(entity.getStatus())

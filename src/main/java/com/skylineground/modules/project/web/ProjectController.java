@@ -32,12 +32,12 @@ public class ProjectController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProjectResponse> create(@Valid @RequestBody CreateProjectRequest request) {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
-        ProjectResponse response = createService.execute(payload.externalId(), request);
+        ProjectResponse response = createService.execute(payload.id(), request);
 
         URI uri = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
-                .buildAndExpand(response.externalId())
+                .buildAndExpand(response.id())
                 .toUri();
 
         return ResponseEntity.created(uri).body(response);

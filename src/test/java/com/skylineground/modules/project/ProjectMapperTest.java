@@ -23,7 +23,7 @@ class ProjectMapperTest {
 
     @Test
     void shouldMapRequestToEntity() {
-        UUID externalId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
         User creator = mock(User.class);
 
         LocalDate startDate = LocalDate.of(2026, 1, 10);
@@ -36,9 +36,9 @@ class ProjectMapperTest {
                 .expectedEndDate(expectedEndDate)
                 .build();
 
-        Project result = mapper.toEntity(externalId, request, creator);
+        Project result = mapper.toEntity(id, request, creator);
 
-        assertThat(result.getExternalId()).isEqualTo(externalId);
+        assertThat(result.getId()).isEqualTo(id);
         assertThat(result.getName()).isEqualTo(request.name());
         assertThat(result.getDescription()).isEqualTo(request.description());
         assertThat(result.getStatus()).isEqualTo(DEFAULT_STATUS);
@@ -52,14 +52,14 @@ class ProjectMapperTest {
         Project entity = mock(Project.class);
         UserSummary creatorSummary = mock(UserSummary.class);
 
-        UUID externalId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
         ProjectStatus status = ProjectStatus.COMPLETED;
 
         LocalDate startDate = LocalDate.of(2026, 1, 10);
         LocalDate expectedEndDate = LocalDate.of(2026, 6, 10);
         LocalDate endDate = LocalDate.of(2026, 5, 20);
 
-        when(entity.getExternalId()).thenReturn(externalId);
+        when(entity.getId()).thenReturn(id);
         when(entity.getName()).thenReturn("Project Alpha");
         when(entity.getDescription()).thenReturn("Project description");
         when(entity.getStartDate()).thenReturn(startDate);
@@ -69,7 +69,7 @@ class ProjectMapperTest {
 
         ProjectResponse result = mapper.toResponse(entity, creatorSummary);
 
-        assertThat(result.externalId()).isEqualTo(externalId);
+        assertThat(result.id()).isEqualTo(id);
         assertThat(result.name()).isEqualTo("Project Alpha");
         assertThat(result.description()).isEqualTo("Project description");
         assertThat(result.status()).isEqualTo(status);

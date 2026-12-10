@@ -7,11 +7,11 @@ import java.util.UUID;
 
 public class ProjectSolicitationNotPendingException extends AppException {
 
-    public ProjectSolicitationNotPendingException(UUID solicitationExternalId) {
+    public ProjectSolicitationNotPendingException(UUID solicitationId) {
         super(
                 ErrorCode.PROJECT_SOLICITATION_NOT_PENDING,
                 "Project solicitation '%s' is not pending."
-                        .formatted(solicitationExternalId)
+                        .formatted(solicitationId)
         );
     }
 }

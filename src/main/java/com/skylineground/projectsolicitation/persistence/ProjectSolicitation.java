@@ -24,12 +24,7 @@ import java.util.UUID;
 public class ProjectSolicitation {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @NotNull
-    @Column(name = "external_id", nullable = false, unique = true, updatable = false)
-    private UUID externalId;
+    private UUID id;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -63,8 +58,8 @@ public class ProjectSolicitation {
     private OffsetDateTime updatedAt;
 
     @Builder
-    public ProjectSolicitation(UUID externalId, Project project, User user) {
-        this.externalId = externalId;
+    public ProjectSolicitation(UUID id, Project project, User user) {
+        this.id = id;
         this.project = project;
         this.user = user;
     }

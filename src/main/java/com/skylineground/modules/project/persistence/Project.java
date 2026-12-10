@@ -25,12 +25,7 @@ import java.util.UUID;
 public class Project {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @NotNull
-    @Column(name = "external_id", nullable = false, unique = true, updatable = false)
-    private UUID externalId;
+    private UUID id;
 
     @NotNull
     @Size(max = 255)
@@ -76,14 +71,14 @@ public class Project {
 
     @Builder
     public Project(
-            UUID externalId,
+            UUID id,
             String name,
             String description,
             LocalDate startDate,
             LocalDate expectedEndDate,
             User creator
     ) {
-        this.externalId = externalId;
+        this.id = id;
         this.name = name;
         this.description = description;
         this.startDate = startDate;

@@ -44,7 +44,7 @@ class CreateUserServiceTest {
 
     @Test
     void shouldCreateUserSuccessfully() {
-        UUID generatedExternalId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
         String rawPassword = VALID_PASSWORD;
         String encodedPassword = "encodedPassword";
 
@@ -57,8 +57,8 @@ class CreateUserServiceTest {
         UserResponse expectedResponse = mock(UserResponse.class);
 
         when(repository.existsByEmail(request.email())).thenReturn(false);
-        when(uuidGenerator.generate()).thenReturn(generatedExternalId);
-        when(mapper.toEntity(generatedExternalId, request)).thenReturn(user);
+        when(uuidGenerator.generate()).thenReturn(id);
+        when(mapper.toEntity(id, request)).thenReturn(user);
         when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);
         when(repository.save(user)).thenReturn(savedUser);
         when(mapper.toResponse(savedUser)).thenReturn(expectedResponse);
@@ -73,7 +73,7 @@ class CreateUserServiceTest {
 
         verify(repository).existsByEmail(request.email());
         verify(uuidGenerator).generate();
-        verify(mapper).toEntity(generatedExternalId, request);
+        verify(mapper).toEntity(id, request);
         verify(passwordEncoder).encode(rawPassword);
         verify(repository).save(user);
         verify(mapper).toResponse(savedUser);

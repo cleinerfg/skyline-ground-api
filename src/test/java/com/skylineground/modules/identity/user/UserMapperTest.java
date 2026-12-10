@@ -18,7 +18,7 @@ class UserMapperTest {
 
     @Test
     void shouldMapRequestToEntity() {
-        UUID externalId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
 
         CreateUserRequest request = CreateUserRequest.builder()
                 .name("Jeremy Gilbert")
@@ -26,9 +26,9 @@ class UserMapperTest {
                 .password("SecurePassword123!")
                 .build();
 
-        User result = mapper.toEntity(externalId, request);
+        User result = mapper.toEntity(id, request);
 
-        assertThat(result.getExternalId()).isEqualTo(externalId);
+        assertThat(result.getId()).isEqualTo(id);
         assertThat(result.getName()).isEqualTo(request.name());
         assertThat(result.getEmail()).isEqualTo(request.email());
         assertThat(result.getPassword()).isEqualTo(request.password());
@@ -38,17 +38,17 @@ class UserMapperTest {
     void shouldMapEntityToResponse() {
         User entity = mock(User.class);
 
-        UUID externalId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
         SystemRole systemRole = SystemRole.MEMBER;
 
-        when(entity.getExternalId()).thenReturn(externalId);
+        when(entity.getId()).thenReturn(id);
         when(entity.getName()).thenReturn("Jeremy Gilbert");
         when(entity.getEmail()).thenReturn("jeremy@example.com");
         when(entity.getSystemRole()).thenReturn(systemRole);
 
         UserResponse result = mapper.toResponse(entity);
 
-        assertThat(result.externalId()).isEqualTo(externalId);
+        assertThat(result.id()).isEqualTo(id);
         assertThat(result.name()).isEqualTo("Jeremy Gilbert");
         assertThat(result.email()).isEqualTo("jeremy@example.com");
         assertThat(result.systemRole()).isEqualTo(systemRole);

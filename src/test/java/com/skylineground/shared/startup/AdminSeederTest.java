@@ -37,12 +37,12 @@ class AdminSeederTest {
 
     @Test
     void shouldCreateAndSaveAdminWhenAdminDoesNotExist() {
-        var externalId = UUID.randomUUID();
+        var id = UUID.randomUUID();
         var password = "V7!mQ2#rT9";
 
         when(userRepository.existsBySystemRole(SystemRole.ADMIN))
                 .thenReturn(false);
-        when(uuidGenerator.generate()).thenReturn(externalId);
+        when(uuidGenerator.generate()).thenReturn(id);
         when(props.name()).thenReturn("Admin");
         when(props.email()).thenReturn("admin@example.com");
         when(props.password()).thenReturn(password);
@@ -57,7 +57,7 @@ class AdminSeederTest {
 
         var admin = captor.getValue();
 
-        assertThat(admin.getExternalId()).isEqualTo(externalId);
+        assertThat(admin.getId()).isEqualTo(id);
         assertThat(admin.getName()).isEqualTo("Admin");
         assertThat(admin.getEmail()).isEqualTo("admin@example.com");
         assertThat(admin.getPassword()).isEqualTo("encoded-password");

@@ -50,8 +50,8 @@ class CreateProjectServiceTest {
 
     @Test
     void shouldCreateProjectSuccessfully() {
-        UUID creatorExternalId = UUID.randomUUID();
-        UUID generatedExternalId = UUID.randomUUID();
+        UUID creatorId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
         LocalDate startDate = LocalDate.now();
         LocalDate expectedEndDate = startDate.plusDays(10);
 
@@ -64,47 +64,47 @@ class CreateProjectServiceTest {
         ProjectResponse expectedResponse = mock(ProjectResponse.class);
 
         when(projectRepository.findDuplicate(
-                creatorExternalId,
+                creatorId,
                 request.name(),
                 request.startDate()
         )).thenReturn(Optional.empty());
 
-        when(uuidGenerator.generate()).thenReturn(generatedExternalId);
-        when(userReferenceProvider.provide(creatorExternalId)).thenReturn(creatorMock);
-        when(mapper.toEntity(generatedExternalId, request, creatorMock)).thenReturn(project);
+        when(uuidGenerator.generate()).thenReturn(id);
+        when(userReferenceProvider.provide(creatorId)).thenReturn(creatorMock);
+        when(mapper.toEntity(id, request, creatorMock)).thenReturn(project);
         when(projectRepository.save(project)).thenReturn(savedProject);
-        when(userRepository.findSummaryByExternalId(creatorExternalId)).thenReturn(creatorSummaryMock);
+        when(userRepository.findSummaryById(creatorId)).thenReturn(creatorSummaryMock);
         when(mapper.toResponse(savedProject, creatorSummaryMock)).thenReturn(expectedResponse);
 
-        ProjectResponse response = createProjectService.execute(creatorExternalId, request);
+        ProjectResponse response = createProjectService.execute(creatorId, request);
 
         assertThat(response)
                 .isNotNull()
                 .isEqualTo(expectedResponse);
 
         verify(projectRepository).findDuplicate(
-                creatorExternalId,
+                creatorId,
                 request.name(),
                 request.startDate()
         );
         verify(uuidGenerator).generate();
-        verify(userReferenceProvider).provide(creatorExternalId);
-        verify(mapper).toEntity(generatedExternalId, request, creatorMock);
+        verify(userReferenceProvider).provide(creatorId);
+        verify(mapper).toEntity(id, request, creatorMock);
         verify(projectRepository).save(project);
-        verify(userRepository).findSummaryByExternalId(creatorExternalId);
+        verify(userRepository).findSummaryById(creatorId);
         verify(mapper).toResponse(savedProject, creatorSummaryMock);
     }
 
 
     @Test
     void shouldThrowAppExceptionWhenDatesAreInvalid() {
-        UUID creatorExternalId = UUID.randomUUID();
+        UUID creatorId = UUID.randomUUID();
         LocalDate startDate = LocalDate.now().plusDays(10);
         LocalDate expectedEndDate = LocalDate.now();
 
         CreateProjectRequest request = createProjectRequest(startDate, expectedEndDate);
 
-        assertThatThrownBy(() -> createProjectService.execute(creatorExternalId, request))
+        assertThatThrownBy(() -> createProjectService.execute(creatorId, request))
                 .isInstanceOf(AppException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.INVALID_PERIOD);
@@ -120,7 +120,7 @@ class CreateProjectServiceTest {
 
     @Test
     void shouldThrowProjectAlreadyExistsExceptionWhenProjectExists() {
-        UUID creatorExternalId = UUID.randomUUID();
+        UUID creatorId = UUID.randomUUID();
         UUID existingProjectId = UUID.randomUUID();
         LocalDate startDate = LocalDate.now();
         LocalDate expectedEndDate = LocalDate.now().plusDays(10);
@@ -128,18 +128,18 @@ class CreateProjectServiceTest {
         CreateProjectRequest request = createProjectRequest(startDate, expectedEndDate);
 
         when(projectRepository.findDuplicate(
-                creatorExternalId,
+                creatorId,
                 request.name(),
                 request.startDate())
         ).thenReturn(Optional.of(existingProjectId));
 
-        assertThatThrownBy(() -> createProjectService.execute(creatorExternalId, request))
+        assertThatThrownBy(() -> createProjectService.execute(creatorId, request))
                 .isInstanceOf(ProjectAlreadyExistsException.class)
                 .extracting("existingProjectId")
                 .isEqualTo(existingProjectId);
 
         verify(projectRepository).findDuplicate(
-                creatorExternalId,
+                creatorId,
                 request.name(),
                 request.startDate()
         );

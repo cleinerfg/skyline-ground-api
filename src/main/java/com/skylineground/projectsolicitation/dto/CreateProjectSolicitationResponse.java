@@ -8,7 +8,7 @@ import java.util.UUID;
 
 @Builder
 public record CreateProjectSolicitationResponse(
-        UUID externalId,
+        UUID id,
         UUID projectId,
         UUID userId,
         ProjectSolicitationStatus status,

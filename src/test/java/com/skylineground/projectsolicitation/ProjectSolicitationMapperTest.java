@@ -17,26 +17,26 @@ class ProjectSolicitationMapperTest {
 
     @Test
     void shouldMapEntityToCreateResponse() {
-        UUID externalId = UUID.randomUUID();
-        UUID userExternalId = UUID.randomUUID();
-        UUID projectExternalId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID projectId = UUID.randomUUID();
         OffsetDateTime createdAt = OffsetDateTime.now();
 
         ProjectSolicitation entity = ProjectSolicitation.builder()
-                .externalId(externalId)
+                .id(id)
                 .build();
 
         ReflectionTestUtils.setField(entity, "createdAt", createdAt);
 
         CreateProjectSolicitationResponse result = mapper.toCreateResponse(
                 entity,
-                userExternalId,
-                projectExternalId
+                userId,
+                projectId
         );
 
-        assertThat(result.externalId()).isEqualTo(externalId);
-        assertThat(result.projectId()).isEqualTo(projectExternalId);
-        assertThat(result.userId()).isEqualTo(userExternalId);
+        assertThat(result.id()).isEqualTo(id);
+        assertThat(result.projectId()).isEqualTo(projectId);
+        assertThat(result.userId()).isEqualTo(userId);
         assertThat(result.status()).isEqualTo(ProjectSolicitationStatus.PENDING);
         assertThat(result.createdAt()).isEqualTo(createdAt);
     }

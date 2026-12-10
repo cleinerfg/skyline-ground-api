@@ -50,12 +50,9 @@ class CreateProjectSolicitationServiceTest {
 
     @Test
     void shouldCreateProjectSolicitationSuccessfully() {
-        UUID userExternalId = UUID.randomUUID();
-        UUID projectExternalId = UUID.randomUUID();
-        UUID solicitationExternalId = UUID.randomUUID();
-
-        Long userId = 1L;
-        Long projectId = 2L;
+        UUID userId = UUID.randomUUID();
+        UUID projectId = UUID.randomUUID();
+        UUID solicitationId = UUID.randomUUID();
 
         User user = mock(User.class);
         Project project = mock(Project.class);
@@ -63,10 +60,10 @@ class CreateProjectSolicitationServiceTest {
         CreateProjectSolicitationResponse expectedResponse =
                 mock(CreateProjectSolicitationResponse.class);
 
-        when(userReferenceProvider.provide(userExternalId))
+        when(userReferenceProvider.provide(userId))
                 .thenReturn(user);
 
-        when(projectReferenceProvider.provide(projectExternalId))
+        when(projectReferenceProvider.provide(projectId))
                 .thenReturn(project);
 
         when(user.getId()).thenReturn(userId);
@@ -78,19 +75,19 @@ class CreateProjectSolicitationServiceTest {
                 ProjectSolicitationStatus.PENDING
         )).thenReturn(false);
 
-        when(uuidGenerator.generate()).thenReturn(solicitationExternalId);
+        when(uuidGenerator.generate()).thenReturn(solicitationId);
 
         when(repository.save(any(ProjectSolicitation.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         when(mapper.toCreateResponse(
                 any(ProjectSolicitation.class),
-                eq(userExternalId),
-                eq(projectExternalId)
+                eq(userId),
+                eq(projectId)
         )).thenReturn(expectedResponse);
 
         CreateProjectSolicitationResponse result =
-                service.execute(userExternalId, projectExternalId);
+                service.execute(userId, projectId);
 
         ArgumentCaptor<ProjectSolicitation> captor =
                 ArgumentCaptor.forClass(ProjectSolicitation.class);
@@ -99,7 +96,7 @@ class CreateProjectSolicitationServiceTest {
 
         ProjectSolicitation savedSolicitation = captor.getValue();
 
-        assertThat(savedSolicitation.getExternalId()).isEqualTo(solicitationExternalId);
+        assertThat(savedSolicitation.getId()).isEqualTo(solicitationId);
         assertThat(savedSolicitation.getUser()).isSameAs(user);
         assertThat(savedSolicitation.getProject()).isSameAs(project);
         assertThat(savedSolicitation.getStatus())
@@ -109,39 +106,38 @@ class CreateProjectSolicitationServiceTest {
 
         verify(mapper).toCreateResponse(
                 savedSolicitation,
-                userExternalId,
-                projectExternalId
+                userId,
+                projectId
         );
     }
 
+
     @Test
     void shouldThrowExceptionWhenPendingSolicitationAlreadyExists() {
-        UUID userExternalId = UUID.randomUUID();
-        UUID projectExternalId = UUID.randomUUID();
+        var userId = UUID.randomUUID();
+        var projectId = UUID.randomUUID();
 
-        User user = mock(User.class);
-        Project project = mock(Project.class);
+        var user = mock(User.class);
+        var project = mock(Project.class);
 
-        when(userReferenceProvider.provide(userExternalId))
-                .thenReturn(user);
+        when(userReferenceProvider.provide(userId)).thenReturn(user);
+        when(projectReferenceProvider.provide(projectId)).thenReturn(project);
 
-        when(projectReferenceProvider.provide(projectExternalId))
-                .thenReturn(project);
-
-        when(user.getId()).thenReturn(1L);
-        when(project.getId()).thenReturn(2L);
+        when(user.getId()).thenReturn(userId);
+        when(project.getId()).thenReturn(projectId);
 
         when(repository.existsByUserAndProjectAndStatus(
-                1L,
-                2L,
+                userId,
+                projectId,
                 ProjectSolicitationStatus.PENDING
         )).thenReturn(true);
 
-        assertThatThrownBy(() -> service.execute(userExternalId, projectExternalId))
+        assertThatThrownBy(() -> service.execute(userId, projectId))
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.PROJECT_SOLICITATION_ALREADY_PENDING);
 
         verify(repository, never()).save(any(ProjectSolicitation.class));
         verifyNoInteractions(uuidGenerator, mapper);
     }
+
 }

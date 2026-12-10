@@ -22,14 +22,14 @@ public class CancelProjectSolicitationService {
     private final UserReferenceProvider userReferenceProvider;
 
     @Transactional
-    public void execute(UUID userExternalId, UUID solicitationExternalId) {
-        User user = userReferenceProvider.provide(userExternalId);
+    public void execute(UUID userId, UUID solicitationId) {
+        User user = userReferenceProvider.provide(userId);
 
         ProjectSolicitation solicitation = projectSolicitationRepository
-                .findByExternalId(solicitationExternalId)
+                .findById(solicitationId)
                 .orElseThrow(() -> AppException.resourceNotFound(
                         "Project solicitation",
-                        solicitationExternalId
+                        solicitationId
                 ));
 
         validateOwnership(user, solicitation);
@@ -47,7 +47,7 @@ public class CancelProjectSolicitationService {
     private void validatePendingStatus(ProjectSolicitation solicitation) {
         if (solicitation.getStatus() != ProjectSolicitationStatus.PENDING) {
             throw new ProjectSolicitationNotPendingException(
-                    solicitation.getExternalId()
+                    solicitation.getId()
             );
         }
     }

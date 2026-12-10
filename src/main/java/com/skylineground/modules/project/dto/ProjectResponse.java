@@ -9,7 +9,7 @@ import java.util.UUID;
 
 @Builder
 public record ProjectResponse(
-        UUID externalId,
+        UUID id,
         String name,
         String description,
         ProjectStatus status,

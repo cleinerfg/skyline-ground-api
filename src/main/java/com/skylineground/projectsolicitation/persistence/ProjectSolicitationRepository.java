@@ -4,12 +4,9 @@ import com.skylineground.projectsolicitation.constant.ProjectSolicitationStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import java.util.Optional;
 import java.util.UUID;
 
-public interface ProjectSolicitationRepository extends JpaRepository<ProjectSolicitation, Long> {
-
-    Optional<ProjectSolicitation> findByExternalId(UUID externalId);
+public interface ProjectSolicitationRepository extends JpaRepository<ProjectSolicitation, UUID> {
 
     @Query("""
             SELECT CASE WHEN COUNT(ps) > 0 THEN true ELSE false END
@@ -19,8 +16,8 @@ public interface ProjectSolicitationRepository extends JpaRepository<ProjectSoli
               AND ps.status = :status
             """)
     boolean existsByUserAndProjectAndStatus(
-            Long userId,
-            Long projectId,
+            UUID userId,
+            UUID projectId,
             ProjectSolicitationStatus status
     );
 }

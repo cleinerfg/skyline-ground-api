@@ -1,7 +1,11 @@
+
 package com.skylineground.modules.identity.user.persistence;
 
 import com.skylineground.modules.identity.user.constant.SystemRole;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Getter;
@@ -22,12 +26,7 @@ import java.util.UUID;
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @NotNull
-    @Column(name = "external_id", nullable = false, unique = true, updatable = false)
-    private UUID externalId;
+    private UUID id;
 
     @NotNull
     @Setter
@@ -58,16 +57,16 @@ public class User {
     private Instant updatedAt;
 
     @Builder
-    public User(UUID externalId, String name, String email, String password) {
-        this.externalId = externalId;
+    public User(UUID id, String name, String email, String password) {
+        this.id = id;
         this.name = name;
         this.email = email;
         this.password = password;
     }
 
-    public static User createAdmin(UUID externalId, String name, String email, String password) {
+    public static User createAdmin(UUID id, String name, String email, String password) {
         User user = new User();
-        user.externalId = externalId;
+        user.id = id;
         user.name = name;
         user.email = email;
         user.password = password;
