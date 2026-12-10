@@ -2,6 +2,7 @@ package com.skylineground.modules.project.persistence;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -16,8 +17,8 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
               AND p.startDate = :startDate
             """)
     Optional<UUID> findDuplicate(
-            UUID creatorId,
-            String name,
-            LocalDate startDate
+            @Param("creatorId") UUID creatorId,
+            @Param("name") String name,
+            @Param("startDate") LocalDate startDate
     );
 }
