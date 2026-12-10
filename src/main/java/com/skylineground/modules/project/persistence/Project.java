@@ -2,6 +2,7 @@ package com.skylineground.modules.project.persistence;
 
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.constant.ProjectStatus;
+import com.skylineground.shared.persistence.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -9,7 +10,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
@@ -22,10 +22,7 @@ import java.util.UUID;
 @Table(name = "project")
 @Getter
 @NoArgsConstructor
-public class Project {
-
-    @Id
-    private UUID id;
+public class Project extends BaseEntity {
 
     @NotNull
     @Size(max = 255)
@@ -61,10 +58,6 @@ public class Project {
     @JoinColumn(name = "creator_id", nullable = false)
     private User creator;
 
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
-
     @UpdateTimestamp
     @Column(name = "updated_at")
     private Instant updatedAt;
@@ -78,7 +71,7 @@ public class Project {
             LocalDate expectedEndDate,
             User creator
     ) {
-        this.id = id;
+        super(id);
         this.name = name;
         this.description = description;
         this.startDate = startDate;
