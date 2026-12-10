@@ -17,5 +17,6 @@ import java.lang.annotation.Target;
 )
 @ApiResponse(responseCode = "201", description = "Project successfully created")
 @ApiResponse(responseCode = "400", description = "Invalid request payload or validation failed", content = @Content)
+@ApiResponse(responseCode = "409", description = "Project with same name and start date already exists for this user", content = @Content)
 public @interface CreateProjectDoc {
 }
