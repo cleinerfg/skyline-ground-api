@@ -1,7 +1,5 @@
 package com.skylineground.modules.projectsolicitation.service;
 
-import com.skylineground.modules.identity.user.persistence.User;
-import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
 import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationNotPendingException;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
@@ -19,12 +17,9 @@ import java.util.UUID;
 public class CancelProjectSolicitationService {
 
     private final ProjectSolicitationRepository projectSolicitationRepository;
-    private final UserReferenceProvider userReferenceProvider;
 
     @Transactional
     public void execute(UUID userId, UUID solicitationId) {
-        User user = userReferenceProvider.provide(userId);
-
         ProjectSolicitation solicitation = projectSolicitationRepository
                 .findById(solicitationId)
                 .orElseThrow(() -> AppException.resourceNotFound(
@@ -32,23 +27,21 @@ public class CancelProjectSolicitationService {
                         solicitationId
                 ));
 
-        validateOwnership(user, solicitation);
+        validateOwnership(userId, solicitation);
         validatePendingStatus(solicitation);
 
         solicitation.cancel();
     }
 
-    private void validateOwnership(User user, ProjectSolicitation solicitation) {
-        if (!solicitation.getUser().getId().equals(user.getId())) {
+    private void validateOwnership(UUID userId, ProjectSolicitation solicitation) {
+        if (!userId.equals(solicitation.getUser().getId())) {
             throw new UnauthorizedAccessException();
         }
     }
 
     private void validatePendingStatus(ProjectSolicitation solicitation) {
         if (solicitation.getStatus() != ProjectSolicitationStatus.PENDING) {
-            throw new ProjectSolicitationNotPendingException(
-                    solicitation.getId()
-            );
+            throw new ProjectSolicitationNotPendingException(solicitation.getId());
         }
     }
 }
