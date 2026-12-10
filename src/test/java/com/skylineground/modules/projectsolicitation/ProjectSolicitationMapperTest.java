@@ -6,7 +6,7 @@ import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicita
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,7 +20,7 @@ class ProjectSolicitationMapperTest {
         UUID id = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         UUID projectId = UUID.randomUUID();
-        OffsetDateTime createdAt = OffsetDateTime.now();
+        Instant createdAt = Instant.now();
 
         ProjectSolicitation entity = ProjectSolicitation.builder()
                 .id(id)
