@@ -1,6 +1,5 @@
 package com.skylineground.modules.projectsolicitation.service;
 
-import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectReferenceProvider;
@@ -29,31 +28,25 @@ public class CreateProjectSolicitationService {
 
     @Transactional
     public CreateProjectSolicitationResponse execute(UUID userId, UUID projectId) {
+        Project project = projectReferenceProvider.provideOrThrow(projectId);
 
-        User user = userReferenceProvider.provide(userId);
-        Project project = projectReferenceProvider.provide(projectId);
-
-        validatePendingSolicitation(user, project, projectId);
+        validateNoPendingSolicitation(userId, projectId);
 
         ProjectSolicitation solicitation = ProjectSolicitation.builder()
                 .id(uuidGenerator.generate())
                 .project(project)
-                .user(user)
+                .user(userReferenceProvider.provide(userId))
                 .build();
 
         ProjectSolicitation savedSolicitation = projectSolicitationRepository.save(solicitation);
 
-        return mapper.toCreateResponse(
-                savedSolicitation,
-                userId,
-                projectId
-        );
+        return mapper.toCreateResponse(savedSolicitation, userId, projectId);
     }
 
-    private void validatePendingSolicitation(User user, Project project, UUID projectId) {
+    private void validateNoPendingSolicitation(UUID userId, UUID projectId) {
         boolean alreadyExists = projectSolicitationRepository.existsByUserAndProjectAndStatus(
-                user.getId(),
-                project.getId(),
+                userId,
+                projectId,
                 ProjectSolicitationStatus.PENDING
         );
 

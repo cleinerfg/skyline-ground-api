@@ -1,4 +1,3 @@
-
 package com.skylineground.modules.projectsolicitation.service;
 
 import com.skylineground.modules.identity.user.persistence.User;
@@ -8,9 +7,11 @@ import com.skylineground.modules.project.persistence.ProjectReferenceProvider;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
 import com.skylineground.modules.projectsolicitation.dto.CreateProjectSolicitationResponse;
+import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationAlreadyPendingException;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.config.uuid.UuidGenerator;
+import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,10 +49,11 @@ class CreateProjectSolicitationServiceTest {
     @InjectMocks
     private CreateProjectSolicitationService service;
 
+    private final UUID userId = UUID.randomUUID();
+    private final UUID projectId = UUID.randomUUID();
+
     @Test
     void shouldCreateProjectSolicitationSuccessfully() {
-        UUID userId = UUID.randomUUID();
-        UUID projectId = UUID.randomUUID();
         UUID solicitationId = UUID.randomUUID();
 
         User user = mock(User.class);
@@ -60,34 +62,23 @@ class CreateProjectSolicitationServiceTest {
         CreateProjectSolicitationResponse expectedResponse =
                 mock(CreateProjectSolicitationResponse.class);
 
-        when(userReferenceProvider.provide(userId))
-                .thenReturn(user);
-
-        when(projectReferenceProvider.provide(projectId))
-                .thenReturn(project);
-
-        when(user.getId()).thenReturn(userId);
-        when(project.getId()).thenReturn(projectId);
-
+        when(projectReferenceProvider.provideOrThrow(projectId)).thenReturn(project);
         when(repository.existsByUserAndProjectAndStatus(
                 userId,
                 projectId,
                 ProjectSolicitationStatus.PENDING
         )).thenReturn(false);
-
         when(uuidGenerator.generate()).thenReturn(solicitationId);
-
+        when(userReferenceProvider.provide(userId)).thenReturn(user);
         when(repository.save(any(ProjectSolicitation.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
-
         when(mapper.toCreateResponse(
                 any(ProjectSolicitation.class),
                 eq(userId),
                 eq(projectId)
         )).thenReturn(expectedResponse);
 
-        CreateProjectSolicitationResponse result =
-                service.execute(userId, projectId);
+        CreateProjectSolicitationResponse result = service.execute(userId, projectId);
 
         ArgumentCaptor<ProjectSolicitation> captor =
                 ArgumentCaptor.forClass(ProjectSolicitation.class);
@@ -99,33 +90,30 @@ class CreateProjectSolicitationServiceTest {
         assertThat(savedSolicitation.getId()).isEqualTo(solicitationId);
         assertThat(savedSolicitation.getUser()).isSameAs(user);
         assertThat(savedSolicitation.getProject()).isSameAs(project);
-        assertThat(savedSolicitation.getStatus())
-                .isEqualTo(ProjectSolicitationStatus.PENDING);
+        assertThat(savedSolicitation.getStatus()).isEqualTo(ProjectSolicitationStatus.PENDING);
 
         assertThat(result).isSameAs(expectedResponse);
 
-        verify(mapper).toCreateResponse(
-                savedSolicitation,
-                userId,
-                projectId
-        );
+        verify(mapper).toCreateResponse(savedSolicitation, userId, projectId);
     }
 
+    @Test
+    void shouldPropagateExceptionWhenProjectDoesNotExist() {
+        AppException exception = AppException.resourceNotFound("Project", projectId);
+
+        when(projectReferenceProvider.provideOrThrow(projectId)).thenThrow(exception);
+
+        assertThatThrownBy(() -> service.execute(userId, projectId))
+                .isSameAs(exception);
+
+        verifyNoInteractions(repository, userReferenceProvider, uuidGenerator, mapper);
+    }
 
     @Test
     void shouldThrowExceptionWhenPendingSolicitationAlreadyExists() {
-        var userId = UUID.randomUUID();
-        var projectId = UUID.randomUUID();
+        Project project = mock(Project.class);
 
-        var user = mock(User.class);
-        var project = mock(Project.class);
-
-        when(userReferenceProvider.provide(userId)).thenReturn(user);
-        when(projectReferenceProvider.provide(projectId)).thenReturn(project);
-
-        when(user.getId()).thenReturn(userId);
-        when(project.getId()).thenReturn(projectId);
-
+        when(projectReferenceProvider.provideOrThrow(projectId)).thenReturn(project);
         when(repository.existsByUserAndProjectAndStatus(
                 userId,
                 projectId,
@@ -133,11 +121,11 @@ class CreateProjectSolicitationServiceTest {
         )).thenReturn(true);
 
         assertThatThrownBy(() -> service.execute(userId, projectId))
+                .isInstanceOf(ProjectSolicitationAlreadyPendingException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.PROJECT_SOLICITATION_ALREADY_PENDING);
 
         verify(repository, never()).save(any(ProjectSolicitation.class));
-        verifyNoInteractions(uuidGenerator, mapper);
+        verifyNoInteractions(userReferenceProvider, uuidGenerator, mapper);
     }
-
 }
