@@ -1,6 +1,5 @@
 package com.skylineground.modules.project.dto;
 
-import com.skylineground.modules.project.constant.ProjectType;
 import com.skylineground.shared.exception.ValidationMessage;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,9 +16,6 @@ public record CreateProjectRequest(
         String name,
 
         String description,
-
-        @NotNull(message = ValidationMessage.REQUIRED)
-        ProjectType type,
 
         @NotNull(message = ValidationMessage.REQUIRED)
         LocalDate startDate,

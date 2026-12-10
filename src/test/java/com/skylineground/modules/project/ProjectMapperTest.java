@@ -3,7 +3,6 @@ package com.skylineground.modules.project;
 import com.skylineground.modules.identity.user.dto.UserSummary;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.constant.ProjectStatus;
-import com.skylineground.modules.project.constant.ProjectType;
 import com.skylineground.modules.project.dto.CreateProjectRequest;
 import com.skylineground.modules.project.dto.ProjectResponse;
 import com.skylineground.modules.project.persistence.Project;
@@ -24,9 +23,8 @@ class ProjectMapperTest {
 
     @Test
     void shouldMapRequestToEntity() {
-        UUID externalId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
         User creator = mock(User.class);
-        ProjectType type = ProjectType.BUILD;
 
         LocalDate startDate = LocalDate.of(2026, 1, 10);
         LocalDate expectedEndDate = LocalDate.of(2026, 6, 10);
@@ -34,17 +32,15 @@ class ProjectMapperTest {
         CreateProjectRequest request = CreateProjectRequest.builder()
                 .name("Project Alpha")
                 .description("Project description")
-                .type(type)
                 .startDate(startDate)
                 .expectedEndDate(expectedEndDate)
                 .build();
 
-        Project result = mapper.toEntity(externalId, request, creator);
+        Project result = mapper.toEntity(id, request, creator);
 
-        assertThat(result.getExternalId()).isEqualTo(externalId);
+        assertThat(result.getId()).isEqualTo(id);
         assertThat(result.getName()).isEqualTo(request.name());
         assertThat(result.getDescription()).isEqualTo(request.description());
-        assertThat(result.getType()).isEqualTo(request.type());
         assertThat(result.getStatus()).isEqualTo(DEFAULT_STATUS);
         assertThat(result.getStartDate()).isEqualTo(request.startDate());
         assertThat(result.getExpectedEndDate()).isEqualTo(request.expectedEndDate());
@@ -56,18 +52,16 @@ class ProjectMapperTest {
         Project entity = mock(Project.class);
         UserSummary creatorSummary = mock(UserSummary.class);
 
-        UUID externalId = UUID.randomUUID();
-        ProjectType type = ProjectType.PURCHASE;
+        UUID id = UUID.randomUUID();
         ProjectStatus status = ProjectStatus.COMPLETED;
 
         LocalDate startDate = LocalDate.of(2026, 1, 10);
         LocalDate expectedEndDate = LocalDate.of(2026, 6, 10);
         LocalDate endDate = LocalDate.of(2026, 5, 20);
 
-        when(entity.getExternalId()).thenReturn(externalId);
+        when(entity.getId()).thenReturn(id);
         when(entity.getName()).thenReturn("Project Alpha");
         when(entity.getDescription()).thenReturn("Project description");
-        when(entity.getType()).thenReturn(type);
         when(entity.getStartDate()).thenReturn(startDate);
         when(entity.getExpectedEndDate()).thenReturn(expectedEndDate);
         when(entity.getEndDate()).thenReturn(endDate);
@@ -75,10 +69,9 @@ class ProjectMapperTest {
 
         ProjectResponse result = mapper.toResponse(entity, creatorSummary);
 
-        assertThat(result.externalId()).isEqualTo(externalId);
+        assertThat(result.id()).isEqualTo(id);
         assertThat(result.name()).isEqualTo("Project Alpha");
         assertThat(result.description()).isEqualTo("Project description");
-        assertThat(result.type()).isEqualTo(type);
         assertThat(result.status()).isEqualTo(status);
         assertThat(result.startDate()).isEqualTo(startDate);
         assertThat(result.expectedEndDate()).isEqualTo(expectedEndDate);

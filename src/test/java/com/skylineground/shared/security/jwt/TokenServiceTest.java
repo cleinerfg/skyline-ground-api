@@ -26,7 +26,7 @@ class TokenServiceTest {
     private TokenService service;
     private User user;
 
-    private final UUID externalId = UUID.randomUUID();
+    private final UUID id = UUID.randomUUID();
     private final SystemRole systemRole = SystemRole.MEMBER;
 
     @BeforeEach
@@ -41,7 +41,7 @@ class TokenServiceTest {
 
         user = mock(User.class);
 
-        when(user.getExternalId()).thenReturn(externalId);
+        when(user.getId()).thenReturn(id);
         when(user.getSystemRole()).thenReturn(systemRole);
     }
 
@@ -55,7 +55,7 @@ class TokenServiceTest {
 
         assertThat(decoded.getIssuer()).isEqualTo(ISSUER);
         assertThat(decoded.getSubject())
-                .isEqualTo(user.getExternalId().toString());
+                .isEqualTo(user.getId().toString());
         assertThat(decoded.getClaim("systemRole").asString())
                 .isEqualTo(user.getSystemRole().name());
 
@@ -78,7 +78,7 @@ class TokenServiceTest {
         assertThat(result)
                 .isNotNull()
                 .satisfies(payload -> {
-                    assertThat(payload.externalId()).isEqualTo(externalId);
+                    assertThat(payload.id()).isEqualTo(id);
                     assertThat(payload.systemRole()).isEqualTo(systemRole);
                 });
     }
@@ -116,7 +116,7 @@ class TokenServiceTest {
     void shouldThrowInvalidTokenExceptionWhenSignatureIsInvalid() {
         String token = JWT.create()
                 .withIssuer(ISSUER)
-                .withSubject(externalId.toString())
+                .withSubject(id.toString())
                 .withClaim("systemRole", systemRole.name())
                 .sign(Algorithm.HMAC256("another-secret"));
 
@@ -130,7 +130,7 @@ class TokenServiceTest {
     void shouldThrowInvalidTokenExceptionWhenIssuerIsInvalid() {
         String token = JWT.create()
                 .withIssuer("another-issuer")
-                .withSubject(externalId.toString())
+                .withSubject(id.toString())
                 .withClaim("systemRole", systemRole.name())
                 .sign(Algorithm.HMAC256(SECRET));
 
@@ -144,7 +144,7 @@ class TokenServiceTest {
     void shouldThrowExpiredTokenExceptionWhenTokenIsExpired() {
         String token = JWT.create()
                 .withIssuer(ISSUER)
-                .withSubject(externalId.toString())
+                .withSubject(id.toString())
                 .withClaim("systemRole", systemRole.name())
                 .withExpiresAt(Instant.now().minusSeconds(60))
                 .sign(Algorithm.HMAC256(SECRET));

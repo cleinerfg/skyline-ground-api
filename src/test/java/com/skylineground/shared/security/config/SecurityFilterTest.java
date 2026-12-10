@@ -73,7 +73,7 @@ class SecurityFilterTest {
         String token = "valid-token";
 
         TokenPayload tokenPayload = TokenPayload.builder()
-                .externalId(UUID.randomUUID())
+                .id(UUID.randomUUID())
                 .systemRole(SystemRole.MEMBER)
                 .build();
 
@@ -135,7 +135,7 @@ class SecurityFilterTest {
         String token = "valid-token";
 
         TokenPayload tokenPayload = TokenPayload.builder()
-                .externalId(UUID.randomUUID())
+                .id(UUID.randomUUID())
                 .systemRole(SystemRole.ADMIN)
                 .build();
 

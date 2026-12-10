@@ -1,9 +1,9 @@
 CREATE TABLE user_project
 (
-    user_id     BIGINT       NOT NULL,
-    project_id  BIGINT       NOT NULL,
+    user_id     UUID         NOT NULL,
+    project_id  UUID         NOT NULL,
     role        project_role NOT NULL DEFAULT 'VIEWER',
-    added_by_id BIGINT       NOT NULL,
+    added_by_id UUID         NOT NULL,
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_user_project PRIMARY KEY (user_id, project_id),

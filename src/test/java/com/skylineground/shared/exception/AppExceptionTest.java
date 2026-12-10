@@ -37,14 +37,14 @@ class AppExceptionTest {
     }
 
     private static Stream<Arguments> exceptionFactoryCases() {
-        UUID externalId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
 
         return Stream.of(
                 Arguments.of(AppException.invalidJson(), ErrorCode.INVALID_JSON),
                 Arguments.of(AppException.invalidParam(), ErrorCode.INVALID_PARAM),
                 Arguments.of(AppException.invalidQueryParams(), ErrorCode.INVALID_QUERY_PARAMS),
                 Arguments.of(AppException.validationFail(), ErrorCode.VALIDATION_FAIL),
-                Arguments.of(AppException.resourceNotFound("User", externalId), ErrorCode.RESOURCE_NOT_FOUND),
+                Arguments.of(AppException.resourceNotFound("User", id), ErrorCode.RESOURCE_NOT_FOUND),
                 Arguments.of(AppException.invalidPeriod("2026-01-01", "2025-01-01"), ErrorCode.INVALID_PERIOD),
                 Arguments.of(AppException.systemIntegrity(new Exception()), ErrorCode.SYSTEM_INTEGRITY_ERROR)
         );

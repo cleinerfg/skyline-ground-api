@@ -34,7 +34,7 @@ public class TokenService {
 
         return JWT.create()
                 .withIssuer(props.issuer())
-                .withSubject(user.getExternalId().toString())
+                .withSubject(user.getId().toString())
                 .withClaim("systemRole", user.getSystemRole().name())
                 .withIssuedAt(now)
                 .withExpiresAt(now.plus(props.expiration()))
@@ -50,7 +50,7 @@ public class TokenService {
             DecodedJWT jwt = verifier.verify(token);
 
             return TokenPayload.builder()
-                    .externalId(UUID.fromString(jwt.getSubject()))
+                    .id(UUID.fromString(jwt.getSubject()))
                     .systemRole(
                             SystemRole.valueOf(
                                     jwt.getClaim("systemRole").asString()

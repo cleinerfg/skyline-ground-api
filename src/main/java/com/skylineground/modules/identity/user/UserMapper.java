@@ -9,9 +9,9 @@ import java.util.UUID;
 
 @Component
 public class UserMapper {
-    public User toEntity(UUID externalId, CreateUserRequest request) {
+    public User toEntity(UUID id, CreateUserRequest request) {
         return User.builder()
-                .externalId(externalId)
+                .id(id)
                 .name(request.name())
                 .email(request.email())
                 .password(request.password())
@@ -20,7 +20,7 @@ public class UserMapper {
 
     public UserResponse toResponse(User entity) {
         return UserResponse.builder()
-                .externalId(entity.getExternalId())
+                .id(entity.getId())
                 .name(entity.getName())
                 .email(entity.getEmail())
                 .systemRole(entity.getSystemRole())

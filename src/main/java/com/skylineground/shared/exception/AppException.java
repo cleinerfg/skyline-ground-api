@@ -32,9 +32,9 @@ public class AppException extends RuntimeException {
         return new AppException(ErrorCode.VALIDATION_FAIL, "The data provided is invalid.");
     }
 
-    public static AppException resourceNotFound(String resource, UUID externalId) {
+    public static AppException resourceNotFound(String resource, UUID id) {
         return new AppException(ErrorCode.RESOURCE_NOT_FOUND,
-                "The %s with identifier '%s' was not found".formatted(resource, externalId));
+                "The %s with identifier '%s' was not found".formatted(resource, id));
     }
 
     public static AppException invalidPeriod(String startPeriod, String endPeriod) {

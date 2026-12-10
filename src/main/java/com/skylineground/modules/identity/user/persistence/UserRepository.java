@@ -9,21 +9,18 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface UserRepository extends JpaRepository<User, Long> {
+public interface UserRepository extends JpaRepository<User, UUID> {
 
     Optional<User> findByEmail(String email);
-
-    @Query("SELECT u.id FROM User u WHERE u.externalId = :externalId")
-    Optional<Long> findIdByExternalId(@Param("externalId") UUID externalId);
 
     boolean existsByEmail(String email);
 
     boolean existsBySystemRole(SystemRole role);
 
     @Query("""
-            SELECT u.externalId AS externalId, u.name AS name, u.email AS email
+            SELECT u.id, u.name, u.email
             FROM User u
-            WHERE u.externalId = :externalId
+            WHERE u.id = :id
             """)
-    UserSummary findSummaryByExternalId(@Param("externalId") UUID externalId);
+    UserSummary findSummaryById(@Param("id") UUID id);
 }

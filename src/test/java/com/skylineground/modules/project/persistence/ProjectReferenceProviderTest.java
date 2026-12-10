@@ -1,7 +1,7 @@
-
 package com.skylineground.modules.project.persistence;
 
-import com.skylineground.modules.project.cache.CachedProjectIdProvider;
+import com.skylineground.shared.exception.AppException;
+import com.skylineground.shared.exception.ErrorCode;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,43 +19,53 @@ import static org.mockito.Mockito.*;
 class ProjectReferenceProviderTest {
 
     @Mock
-    private CachedProjectIdProvider cachedProjectIdProvider;
+    private EntityManager entityManager;
 
     @Mock
-    private EntityManager entityManager;
+    private ProjectRepository projectRepository;
 
     @InjectMocks
     private ProjectReferenceProvider provider;
 
     @Test
-    void shouldReturnProjectReferenceWhenProjectExists() {
-        UUID externalId = UUID.randomUUID();
-        Long projectId = 1L;
-        Project expectedProject = new Project();
+    void shouldProvideProjectReference() {
+        var id = UUID.randomUUID();
+        var project = new Project();
 
-        when(cachedProjectIdProvider.byExternalId(externalId))
-                .thenReturn(projectId);
+        when(entityManager.getReference(Project.class, id)).thenReturn(project);
 
-        when(entityManager.getReference(Project.class, projectId))
-                .thenReturn(expectedProject);
+        var result = provider.provide(id);
 
-        Project result = provider.provide(externalId);
-
-        assertThat(result).isSameAs(expectedProject);
-
-        verify(cachedProjectIdProvider).byExternalId(externalId);
-        verify(entityManager).getReference(Project.class, projectId);
+        assertThat(result).isSameAs(project);
+        verify(entityManager).getReference(Project.class, id);
+        verifyNoInteractions(projectRepository);
     }
 
     @Test
-    void shouldNotReturnProjectReferenceWhenCacheFails() {
-        UUID externalId = UUID.randomUUID();
+    void shouldProvideReferenceWhenProjectExists() {
+        var id = UUID.randomUUID();
+        var project = new Project();
 
-        when(cachedProjectIdProvider.byExternalId(externalId))
-                .thenThrow(new RuntimeException());
+        when(projectRepository.existsById(id)).thenReturn(true);
+        when(entityManager.getReference(Project.class, id)).thenReturn(project);
 
-        assertThatThrownBy(() -> provider.provide(externalId))
-                .isInstanceOf(RuntimeException.class);
+        var result = provider.provideOrThrow(id);
+
+        assertThat(result).isSameAs(project);
+        verify(projectRepository).existsById(id);
+        verify(entityManager).getReference(Project.class, id);
+    }
+
+    @Test
+    void shouldThrowResourceNotFoundWhenProjectDoesNotExist() {
+        var id = UUID.randomUUID();
+
+        when(projectRepository.existsById(id)).thenReturn(false);
+
+        assertThatThrownBy(() -> provider.provideOrThrow(id))
+                .isInstanceOf(AppException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
 
         verifyNoInteractions(entityManager);
     }
