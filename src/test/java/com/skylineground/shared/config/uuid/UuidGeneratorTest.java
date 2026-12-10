@@ -16,6 +16,9 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class UuidGeneratorTest {
 
+    private static final int UUID_VERSION_7 = 7;
+    private static final int RFC_4122_VARIANT = 2;
+
     @Mock
     private Supplier<UUID> uuidV7Generator;
 
@@ -24,13 +27,15 @@ class UuidGeneratorTest {
 
     @Test
     void shouldReturnGeneratedUuid() {
-        UUID expected = UUID.randomUUID();
+        UUID expected = UUID.fromString("0193b4f0-6c2a-7d3e-8f41-2a9c5b7e1d04");
 
         when(uuidV7Generator.get()).thenReturn(expected);
 
         UUID actual = uuidGenerator.generate();
 
         assertThat(actual).isEqualTo(expected);
+        assertThat(actual.version()).isEqualTo(UUID_VERSION_7);
+        assertThat(actual.variant()).isEqualTo(RFC_4122_VARIANT);
         verify(uuidV7Generator).get();
     }
 }
