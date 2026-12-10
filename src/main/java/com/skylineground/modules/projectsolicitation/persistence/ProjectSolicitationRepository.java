@@ -3,6 +3,7 @@ package com.skylineground.modules.projectsolicitation.persistence;
 import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.UUID;
 
@@ -16,8 +17,8 @@ public interface ProjectSolicitationRepository extends JpaRepository<ProjectSoli
               AND ps.status = :status
             """)
     boolean existsByUserAndProjectAndStatus(
-            UUID userId,
-            UUID projectId,
-            ProjectSolicitationStatus status
+            @Param("userId") UUID userId,
+            @Param("projectId") UUID projectId,
+            @Param("status") ProjectSolicitationStatus status
     );
 }
