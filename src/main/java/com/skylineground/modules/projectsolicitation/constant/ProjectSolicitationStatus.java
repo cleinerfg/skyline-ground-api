@@ -1,4 +1,4 @@
-package com.skylineground.projectsolicitation.constant;
+package com.skylineground.modules.projectsolicitation.constant;
 
 public enum ProjectSolicitationStatus {
     PENDING,

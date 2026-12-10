@@ -1,7 +1,7 @@
-package com.skylineground.projectsolicitation;
+package com.skylineground.modules.projectsolicitation;
 
-import com.skylineground.projectsolicitation.dto.CreateProjectSolicitationResponse;
-import com.skylineground.projectsolicitation.persistence.ProjectSolicitation;
+import com.skylineground.modules.projectsolicitation.dto.CreateProjectSolicitationResponse;
+import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;

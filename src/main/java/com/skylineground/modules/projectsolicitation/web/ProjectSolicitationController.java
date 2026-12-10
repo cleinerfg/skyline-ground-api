@@ -1,10 +1,10 @@
-package com.skylineground.projectsolicitation.web;
+package com.skylineground.modules.projectsolicitation.web;
 
-import com.skylineground.projectsolicitation.dto.CreateProjectSolicitationResponse;
-import com.skylineground.projectsolicitation.service.CancelProjectSolicitationService;
-import com.skylineground.projectsolicitation.service.CreateProjectSolicitationService;
-import com.skylineground.projectsolicitation.web.doc.CancelProjectSolicitationDoc;
-import com.skylineground.projectsolicitation.web.doc.CreateProjectSolicitationDoc;
+import com.skylineground.modules.projectsolicitation.dto.CreateProjectSolicitationResponse;
+import com.skylineground.modules.projectsolicitation.service.CancelProjectSolicitationService;
+import com.skylineground.modules.projectsolicitation.service.CreateProjectSolicitationService;
+import com.skylineground.modules.projectsolicitation.web.doc.CancelProjectSolicitationDoc;
+import com.skylineground.modules.projectsolicitation.web.doc.CreateProjectSolicitationDoc;
 import com.skylineground.shared.security.SecurityContextService;
 import com.skylineground.shared.security.jwt.TokenPayload;
 import io.swagger.v3.oas.annotations.tags.Tag;

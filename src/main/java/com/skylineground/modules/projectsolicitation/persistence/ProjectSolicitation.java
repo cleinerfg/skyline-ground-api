@@ -1,8 +1,8 @@
-package com.skylineground.projectsolicitation.persistence;
+package com.skylineground.modules.projectsolicitation.persistence;
 
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.persistence.Project;
-import com.skylineground.projectsolicitation.constant.ProjectSolicitationStatus;
+import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;

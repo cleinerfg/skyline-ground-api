@@ -1,15 +1,15 @@
-package com.skylineground.projectsolicitation.service;
+package com.skylineground.modules.projectsolicitation.service;
 
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectReferenceProvider;
-import com.skylineground.projectsolicitation.ProjectSolicitationMapper;
-import com.skylineground.projectsolicitation.constant.ProjectSolicitationStatus;
-import com.skylineground.projectsolicitation.dto.CreateProjectSolicitationResponse;
-import com.skylineground.projectsolicitation.exception.ProjectSolicitationAlreadyPendingException;
-import com.skylineground.projectsolicitation.persistence.ProjectSolicitation;
-import com.skylineground.projectsolicitation.persistence.ProjectSolicitationRepository;
+import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
+import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
+import com.skylineground.modules.projectsolicitation.dto.CreateProjectSolicitationResponse;
+import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationAlreadyPendingException;
+import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
+import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.config.uuid.UuidGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

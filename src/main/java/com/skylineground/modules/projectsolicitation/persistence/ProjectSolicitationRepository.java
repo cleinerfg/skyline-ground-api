@@ -1,6 +1,6 @@
-package com.skylineground.projectsolicitation.persistence;
+package com.skylineground.modules.projectsolicitation.persistence;
 
-import com.skylineground.projectsolicitation.constant.ProjectSolicitationStatus;
+import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

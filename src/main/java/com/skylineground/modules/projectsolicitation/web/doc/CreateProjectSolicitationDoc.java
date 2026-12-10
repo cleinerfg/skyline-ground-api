@@ -1,4 +1,4 @@
-package com.skylineground.projectsolicitation.web.doc;
+package com.skylineground.modules.projectsolicitation.web.doc;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;

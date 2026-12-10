@@ -1,6 +1,6 @@
-package com.skylineground.projectsolicitation.dto;
+package com.skylineground.modules.projectsolicitation.dto;
 
-import com.skylineground.projectsolicitation.constant.ProjectSolicitationStatus;
+import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
 import lombok.Builder;
 
 import java.time.OffsetDateTime;

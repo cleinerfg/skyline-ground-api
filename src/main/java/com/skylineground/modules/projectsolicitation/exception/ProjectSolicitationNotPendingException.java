@@ -1,4 +1,4 @@
-package com.skylineground.projectsolicitation.exception;
+package com.skylineground.modules.projectsolicitation.exception;
 
 import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.exception.ErrorCode;

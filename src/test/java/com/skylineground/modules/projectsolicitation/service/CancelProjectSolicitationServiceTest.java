@@ -1,12 +1,12 @@
 
-package com.skylineground.projectsolicitation.service;
+package com.skylineground.modules.projectsolicitation.service;
 
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
-import com.skylineground.projectsolicitation.constant.ProjectSolicitationStatus;
-import com.skylineground.projectsolicitation.exception.ProjectSolicitationNotPendingException;
-import com.skylineground.projectsolicitation.persistence.ProjectSolicitation;
-import com.skylineground.projectsolicitation.persistence.ProjectSolicitationRepository;
+import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
+import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationNotPendingException;
+import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
+import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.exception.ErrorCode;
 import com.skylineground.shared.security.exception.UnauthorizedAccessException;
