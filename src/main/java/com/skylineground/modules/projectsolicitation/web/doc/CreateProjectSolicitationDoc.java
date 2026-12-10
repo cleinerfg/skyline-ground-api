@@ -16,6 +16,8 @@ import java.lang.annotation.Target;
         description = "Creates a new project solicitation and returns its details along with the resource location URI."
 )
 @ApiResponse(responseCode = "201", description = "Project solicitation successfully created")
-@ApiResponse(responseCode = "400", description = "Invalid request payload or validation failed", content = @Content)
+@ApiResponse(responseCode = "400", description = "Invalid project id format", content = @Content)
+@ApiResponse(responseCode = "404", description = "Project not found", content = @Content)
+@ApiResponse(responseCode = "409", description = "User already has a pending solicitation for this project", content = @Content)
 public @interface CreateProjectSolicitationDoc {
 }
