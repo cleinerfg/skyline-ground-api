@@ -17,6 +17,6 @@ import java.lang.annotation.Target;
 )
 @ApiResponse(responseCode = "201", description = "User successfully registered")
 @ApiResponse(responseCode = "400", description = "Invalid request payload or validation failed", content = @Content)
-@ApiResponse(responseCode = "409", description = "Email or username already registered", content = @Content)
+@ApiResponse(responseCode = "409", description = "Email already registered", content = @Content)
 public @interface RegisterUserDoc {
 }
