@@ -2,7 +2,7 @@ CREATE TABLE project_member
 (
     user_id     UUID         NOT NULL,
     project_id  UUID         NOT NULL,
-    role        project_role NOT NULL DEFAULT 'VIEWER',
+    role        project_role NOT NULL DEFAULT 'CONTRIBUTOR',
     adder_id UUID         NOT NULL,
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  TIMESTAMPTZ,
