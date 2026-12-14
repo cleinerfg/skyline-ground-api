@@ -1,13 +1,16 @@
 CREATE TABLE project_member
 (
-    user_id     UUID         NOT NULL,
-    project_id  UUID         NOT NULL,
-    role        project_role NOT NULL DEFAULT 'CONTRIBUTOR',
-    adder_id UUID         NOT NULL,
-    created_at  TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at  TIMESTAMPTZ,
+    id         UUID         NOT NULL,
+    user_id    UUID         NOT NULL,
+    project_id UUID         NOT NULL,
+    role       project_role NOT NULL DEFAULT 'CONTRIBUTOR',
+    adder_id   UUID         NOT NULL,
+    created_at TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ,
 
-    CONSTRAINT pk_project_member PRIMARY KEY (user_id, project_id),
+    CONSTRAINT pk_project_member PRIMARY KEY (id),
+
+    CONSTRAINT uk_project_member_user_project UNIQUE (user_id, project_id),
 
     CONSTRAINT fk_project_member_user FOREIGN KEY (user_id)
         REFERENCES app_user (id) ON DELETE RESTRICT,
