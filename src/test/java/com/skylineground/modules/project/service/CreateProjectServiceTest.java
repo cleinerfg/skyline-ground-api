@@ -10,11 +10,13 @@ import com.skylineground.modules.project.dto.ProjectResponse;
 import com.skylineground.modules.project.exception.ProjectAlreadyExistsException;
 import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectRepository;
+import com.skylineground.modules.projectmember.service.AddProjectOwnerService;
 import com.skylineground.shared.config.uuid.UuidGenerator;
 import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -38,6 +40,9 @@ class CreateProjectServiceTest {
 
     @Mock
     private UserReferenceProvider userReferenceProvider;
+
+    @Mock
+    private AddProjectOwnerService addProjectOwnerService;
 
     @Mock
     private UuidGenerator uuidGenerator;
@@ -93,6 +98,10 @@ class CreateProjectServiceTest {
         verify(projectRepository).save(project);
         verify(userRepository).findSummaryById(creatorId);
         verify(mapper).toResponse(savedProject, creatorSummaryMock);
+
+        InOrder inOrder = inOrder(projectRepository, addProjectOwnerService);
+        inOrder.verify(projectRepository).save(project);
+        inOrder.verify(addProjectOwnerService).execute(savedProject, creatorMock);
     }
 
 
@@ -113,6 +122,7 @@ class CreateProjectServiceTest {
                 projectRepository,
                 userReferenceProvider,
                 userRepository,
+                addProjectOwnerService,
                 uuidGenerator,
                 mapper
         );
@@ -147,6 +157,7 @@ class CreateProjectServiceTest {
         verifyNoInteractions(
                 userReferenceProvider,
                 userRepository,
+                addProjectOwnerService,
                 uuidGenerator,
                 mapper
         );
