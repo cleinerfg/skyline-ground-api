@@ -70,7 +70,7 @@ class CancelProjectSolicitationServiceTest {
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(userId);
-        when(solicitation.getStatus()).thenReturn(ProjectSolicitationStatus.APPROVED);
+        when(solicitation.getStatus()).thenReturn(ProjectSolicitationStatus.ACCEPTED);
         when(solicitation.getId()).thenReturn(solicitationId);
 
         assertThatThrownBy(() -> service.execute(userId, solicitationId))
