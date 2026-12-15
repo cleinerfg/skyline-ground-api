@@ -1,6 +1,6 @@
 package com.skylineground.shared.security.config;
 
-import com.skylineground.shared.security.exception.UnauthorizedAccessException;
+import com.skylineground.shared.security.exception.ForbiddenAccessException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -31,7 +31,7 @@ public class SecurityAccessDeniedHandler implements AccessDeniedHandler {
                 request,
                 response,
                 null,
-                new UnauthorizedAccessException()
+                new ForbiddenAccessException()
         );
     }
 }

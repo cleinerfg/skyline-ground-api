@@ -1,6 +1,6 @@
 package com.skylineground.shared.security.config;
 
-import com.skylineground.shared.security.exception.UnauthorizedAccessException;
+import com.skylineground.shared.security.exception.ForbiddenAccessException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.Test;
@@ -33,14 +33,14 @@ class SecurityAccessDeniedHandlerTest {
 
 
     @Test
-    void shouldResolveUnauthorizedAccessException() {
+    void shouldResolveForbiddenAccessException() {
         accessDeniedHandler.handle(request, response, accessDeniedException);
 
         verify(resolver).resolveException(
                 eq(request),
                 eq(response),
                 isNull(),
-                argThat(UnauthorizedAccessException.class::isInstance)
+                argThat(ForbiddenAccessException.class::isInstance)
         );
     }
 

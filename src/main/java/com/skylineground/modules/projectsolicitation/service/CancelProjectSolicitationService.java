@@ -5,7 +5,7 @@ import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitati
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.exception.AppException;
-import com.skylineground.shared.security.exception.UnauthorizedAccessException;
+import com.skylineground.shared.security.exception.ForbiddenAccessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +35,7 @@ public class CancelProjectSolicitationService {
 
     private void validateOwnership(UUID userId, ProjectSolicitation solicitation) {
         if (!userId.equals(solicitation.getUser().getId())) {
-            throw new UnauthorizedAccessException();
+            throw new ForbiddenAccessException();
         }
     }
 

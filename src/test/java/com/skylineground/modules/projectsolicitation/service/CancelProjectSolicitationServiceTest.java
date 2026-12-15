@@ -7,7 +7,7 @@ import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicita
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.exception.ErrorCode;
-import com.skylineground.shared.security.exception.UnauthorizedAccessException;
+import com.skylineground.shared.security.exception.ForbiddenAccessException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -52,14 +52,14 @@ class CancelProjectSolicitationServiceTest {
     }
 
     @Test
-    void shouldThrowUnauthorizedAccessExceptionWhenSolicitationBelongsToAnotherUser() {
+    void shouldThrowForbiddenAccessExceptionWhenSolicitationBelongsToAnotherUser() {
         when(projectSolicitationRepository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(UUID.randomUUID());
 
         assertThatThrownBy(() -> service.execute(userId, solicitationId))
-                .isInstanceOf(UnauthorizedAccessException.class);
+                .isInstanceOf(ForbiddenAccessException.class);
 
         verify(solicitation, never()).cancel();
     }
