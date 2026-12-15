@@ -14,6 +14,10 @@ public class ProjectPermissionChecker {
 
     private final ProjectMemberRepository repository;
 
+    public void checkCanAccess(UUID projectId, UUID userId) {
+        requireAtLeast(projectId, userId, ProjectRole.CONTRIBUTOR);
+    }
+
     public void checkCanAcceptJoinRequest(UUID projectId, UUID userId) {
         requireAtLeast(projectId, userId, ProjectRole.ADMIN);
     }
