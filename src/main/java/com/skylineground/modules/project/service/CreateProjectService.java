@@ -10,6 +10,7 @@ import com.skylineground.modules.project.dto.ProjectResponse;
 import com.skylineground.modules.project.exception.ProjectAlreadyExistsException;
 import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectRepository;
+import com.skylineground.modules.projectmember.service.AddProjectOwnerService;
 import com.skylineground.shared.config.uuid.UuidGenerator;
 import com.skylineground.shared.exception.AppException;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class CreateProjectService {
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
     private final UserReferenceProvider userReferenceProvider;
+    private final AddProjectOwnerService addProjectOwnerService;
     private final UuidGenerator uuidGenerator;
     private final ProjectMapper mapper;
 
@@ -49,6 +51,8 @@ public class CreateProjectService {
 
         Project project = mapper.toEntity(uuidGenerator.generate(), request, creator);
         Project savedProject = projectRepository.save(project);
+
+        addProjectOwnerService.execute(savedProject, creator);
 
         UserSummary creatorSummary = userRepository
                 .findSummaryById(creatorId);
