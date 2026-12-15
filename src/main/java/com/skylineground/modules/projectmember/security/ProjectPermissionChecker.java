@@ -1,7 +1,6 @@
 package com.skylineground.modules.projectmember.security;
 
 import com.skylineground.modules.projectmember.constant.ProjectRole;
-import com.skylineground.modules.projectmember.persistence.ProjectMember;
 import com.skylineground.modules.projectmember.persistence.ProjectMemberRepository;
 import com.skylineground.shared.security.exception.ForbiddenAccessException;
 import lombok.RequiredArgsConstructor;
@@ -32,10 +31,9 @@ public class ProjectPermissionChecker {
     }
 
     private void requireAtLeast(UUID projectId, UUID userId, ProjectRole required) {
-        boolean hasPermission = repository.findByProjectIdAndUserId(projectId, userId)
-                .map(ProjectMember::getRole)
-                .filter(role -> role.isAtLeast(required))
-                .isPresent();
+        boolean hasPermission = repository.findRoleByProjectIdAndUserId(projectId, userId)
+                .map(role -> role.isAtLeast(required))
+                .orElse(false);
 
         if (!hasPermission) {
             throw new ForbiddenAccessException();
