@@ -18,6 +18,10 @@ import java.lang.annotation.Target;
 @ApiResponse(responseCode = "201", description = "Project solicitation successfully created")
 @ApiResponse(responseCode = "400", description = "Invalid project id format", content = @Content)
 @ApiResponse(responseCode = "404", description = "Project not found", content = @Content)
-@ApiResponse(responseCode = "409", description = "User already has a pending solicitation for this project", content = @Content)
+@ApiResponse(
+        responseCode = "409",
+        description = "User is already a member of the project or already has a pending solicitation for this project",
+        content = @Content
+)
 public @interface CreateProjectSolicitationDoc {
 }
