@@ -21,5 +21,7 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, UU
             @Param("userId") UUID userId
     );
 
+    boolean existsByProjectIdAndUserId(UUID projectId, UUID userId);
+
     Optional<ProjectMember> findByProjectIdAndUserId(UUID projectId, UUID userId);
 }

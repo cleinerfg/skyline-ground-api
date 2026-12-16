@@ -38,7 +38,8 @@ public enum ErrorCode {
 
     // Project Solicitation
     PROJECT_SOLICITATION_ALREADY_PENDING(HttpStatus.CONFLICT, ErrorCategory.BUSINESS_RULE_VIOLATION),
-    PROJECT_SOLICITATION_NOT_PENDING(HttpStatus.CONFLICT, ErrorCategory.BUSINESS_RULE_VIOLATION);
+    PROJECT_SOLICITATION_NOT_PENDING(HttpStatus.CONFLICT, ErrorCategory.BUSINESS_RULE_VIOLATION),
+    USER_ALREADY_PROJECT_MEMBER(HttpStatus.CONFLICT, ErrorCategory.BUSINESS_RULE_VIOLATION);
 
     private final HttpStatus status;
     private final ErrorCategory category;
