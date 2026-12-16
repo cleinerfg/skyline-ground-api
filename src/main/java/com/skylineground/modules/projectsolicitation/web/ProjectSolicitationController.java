@@ -1,6 +1,6 @@
 package com.skylineground.modules.projectsolicitation.web;
 
-import com.skylineground.modules.projectsolicitation.dto.CreateProjectSolicitationResponse;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationCreatedResponse;
 import com.skylineground.modules.projectsolicitation.service.CancelProjectSolicitationService;
 import com.skylineground.modules.projectsolicitation.service.CreateProjectSolicitationService;
 import com.skylineground.modules.projectsolicitation.web.doc.CancelProjectSolicitationDoc;
@@ -29,12 +29,12 @@ public class ProjectSolicitationController {
 
     @CreateProjectSolicitationDoc
     @PostMapping("/projects/{projectId}/solicitations")
-    public ResponseEntity<CreateProjectSolicitationResponse> create(
+    public ResponseEntity<ProjectSolicitationCreatedResponse> create(
             @PathVariable UUID projectId
     ) {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
 
-        CreateProjectSolicitationResponse response =
+        ProjectSolicitationCreatedResponse response =
                 createService.execute(payload.id(), projectId);
 
         URI uri = ServletUriComponentsBuilder
