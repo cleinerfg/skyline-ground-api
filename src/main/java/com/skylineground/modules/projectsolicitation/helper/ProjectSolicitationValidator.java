@@ -9,6 +9,8 @@ import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicita
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -25,6 +27,7 @@ public class ProjectSolicitationValidator {
         }
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void checkExistsAlreadyPending(UUID userId, UUID projectId) {
         boolean alreadyExists = projectSolicitationRepository.existsByUserAndProjectAndStatus(
                 userId,
@@ -37,6 +40,7 @@ public class ProjectSolicitationValidator {
         }
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void checkUserIsNotProjectMember(UUID userId, UUID projectId) {
         boolean alreadyMember = projectMemberRepository.existsByProjectIdAndUserId(
                 projectId,
