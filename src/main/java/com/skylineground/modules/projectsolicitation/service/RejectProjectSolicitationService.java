@@ -1,8 +1,9 @@
-
 package com.skylineground.modules.projectsolicitation.service;
 
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
+import com.skylineground.modules.projectmember.persistence.membership.ProjectMembership;
+import com.skylineground.modules.projectmember.persistence.membership.ProjectMembershipFinder;
 import com.skylineground.modules.projectmember.security.ProjectPermissionChecker;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
@@ -21,6 +22,7 @@ import java.util.UUID;
 public class RejectProjectSolicitationService {
 
     private final ProjectSolicitationRepository repository;
+    private final ProjectMembershipFinder membershipFinder;
     private final ProjectSolicitationValidator solicitationValidator;
     private final ProjectPermissionChecker projectPermissionChecker;
     private final UserReferenceProvider userReferenceProvider;
@@ -37,7 +39,8 @@ public class RejectProjectSolicitationService {
         solicitationValidator.checkStatusIsPending(solicitation);
 
         UUID projectId = solicitation.getProject().getId();
-        projectPermissionChecker.checkCanReviewJoinSolicitation(projectId, reviewerId);
+        ProjectMembership membership = membershipFinder.findOrThrow(reviewerId, projectId);
+        projectPermissionChecker.checkCanReviewJoinSolicitation(membership);
 
         User reviewer = userReferenceProvider.provide(reviewerId);
 
