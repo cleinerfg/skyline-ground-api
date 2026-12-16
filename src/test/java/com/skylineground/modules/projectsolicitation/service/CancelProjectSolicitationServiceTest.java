@@ -1,8 +1,8 @@
 package com.skylineground.modules.projectsolicitation.service;
 
 import com.skylineground.modules.identity.user.persistence.User;
-import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
 import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationNotPendingException;
+import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.exception.AppException;
@@ -27,6 +27,9 @@ class CancelProjectSolicitationServiceTest {
     private ProjectSolicitationRepository projectSolicitationRepository;
 
     @Mock
+    private ProjectSolicitationValidator solicitationValidator;
+
+    @Mock
     private ProjectSolicitation solicitation;
 
     @Mock
@@ -44,11 +47,12 @@ class CancelProjectSolicitationServiceTest {
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(userId);
-        when(solicitation.getStatus()).thenReturn(ProjectSolicitationStatus.PENDING);
 
         service.execute(userId, solicitationId);
 
+        verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(solicitation).cancel();
+        verify(projectSolicitationRepository).save(solicitation);
     }
 
     @Test
@@ -61,7 +65,9 @@ class CancelProjectSolicitationServiceTest {
         assertThatThrownBy(() -> service.execute(userId, solicitationId))
                 .isInstanceOf(ForbiddenAccessException.class);
 
+        verifyNoInteractions(solicitationValidator);
         verify(solicitation, never()).cancel();
+        verify(projectSolicitationRepository, never()).save(any());
     }
 
     @Test
@@ -70,15 +76,18 @@ class CancelProjectSolicitationServiceTest {
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(userId);
-        when(solicitation.getStatus()).thenReturn(ProjectSolicitationStatus.APPROVED);
-        when(solicitation.getId()).thenReturn(solicitationId);
+
+        doThrow(new ProjectSolicitationNotPendingException(solicitationId))
+                .when(solicitationValidator).checkStatusIsPending(solicitation);
 
         assertThatThrownBy(() -> service.execute(userId, solicitationId))
                 .isInstanceOf(ProjectSolicitationNotPendingException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.PROJECT_SOLICITATION_NOT_PENDING);
 
+        verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(solicitation, never()).cancel();
+        verify(projectSolicitationRepository, never()).save(any());
     }
 
     @Test
@@ -91,6 +100,7 @@ class CancelProjectSolicitationServiceTest {
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
 
-        verifyNoInteractions(solicitation, owner);
+        verifyNoInteractions(solicitation, owner, solicitationValidator);
+        verify(projectSolicitationRepository, never()).save(any());
     }
 }

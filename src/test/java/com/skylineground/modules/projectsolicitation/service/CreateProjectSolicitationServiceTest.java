@@ -6,13 +6,12 @@ import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectReferenceProvider;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
-import com.skylineground.modules.projectsolicitation.dto.CreateProjectSolicitationResponse;
-import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationAlreadyPendingException;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationCreatedResponse;
+import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.config.uuid.UuidGenerator;
 import com.skylineground.shared.exception.AppException;
-import com.skylineground.shared.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -25,7 +24,6 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,6 +31,9 @@ class CreateProjectSolicitationServiceTest {
 
     @Mock
     private ProjectSolicitationRepository repository;
+
+    @Mock
+    private ProjectSolicitationValidator solicitationValidator;
 
     @Mock
     private UserReferenceProvider userReferenceProvider;
@@ -59,26 +60,18 @@ class CreateProjectSolicitationServiceTest {
         User user = mock(User.class);
         Project project = mock(Project.class);
 
-        CreateProjectSolicitationResponse expectedResponse =
-                mock(CreateProjectSolicitationResponse.class);
+        ProjectSolicitationCreatedResponse expectedResponse =
+                mock(ProjectSolicitationCreatedResponse.class);
 
         when(projectReferenceProvider.provideOrThrow(projectId)).thenReturn(project);
-        when(repository.existsByUserAndProjectAndStatus(
-                userId,
-                projectId,
-                ProjectSolicitationStatus.PENDING
-        )).thenReturn(false);
         when(uuidGenerator.generate()).thenReturn(solicitationId);
         when(userReferenceProvider.provide(userId)).thenReturn(user);
         when(repository.save(any(ProjectSolicitation.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
-        when(mapper.toCreateResponse(
-                any(ProjectSolicitation.class),
-                eq(userId),
-                eq(projectId)
-        )).thenReturn(expectedResponse);
+        when(mapper.toCreatedResponse(any(ProjectSolicitation.class)))
+                .thenReturn(expectedResponse);
 
-        CreateProjectSolicitationResponse result = service.execute(userId, projectId);
+        ProjectSolicitationCreatedResponse result = service.execute(userId, projectId);
 
         ArgumentCaptor<ProjectSolicitation> captor =
                 ArgumentCaptor.forClass(ProjectSolicitation.class);
@@ -90,11 +83,17 @@ class CreateProjectSolicitationServiceTest {
         assertThat(savedSolicitation.getId()).isEqualTo(solicitationId);
         assertThat(savedSolicitation.getUser()).isSameAs(user);
         assertThat(savedSolicitation.getProject()).isSameAs(project);
-        assertThat(savedSolicitation.getStatus()).isEqualTo(ProjectSolicitationStatus.PENDING);
+        assertThat(savedSolicitation.getStatus())
+                .isEqualTo(ProjectSolicitationStatus.PENDING);
 
         assertThat(result).isSameAs(expectedResponse);
 
-        verify(mapper).toCreateResponse(savedSolicitation, userId, projectId);
+        verify(projectReferenceProvider).provideOrThrow(projectId);
+        verify(solicitationValidator).checkUserIsNotProjectMember(userId, projectId);
+        verify(solicitationValidator).checkExistsAlreadyPending(userId, projectId);
+        verify(userReferenceProvider).provide(userId);
+        verify(uuidGenerator).generate();
+        verify(mapper).toCreatedResponse(savedSolicitation);
     }
 
     @Test
@@ -106,26 +105,35 @@ class CreateProjectSolicitationServiceTest {
         assertThatThrownBy(() -> service.execute(userId, projectId))
                 .isSameAs(exception);
 
-        verifyNoInteractions(repository, userReferenceProvider, uuidGenerator, mapper);
+        verify(projectReferenceProvider).provideOrThrow(projectId);
+
+        verifyNoInteractions(
+                solicitationValidator,
+                repository,
+                userReferenceProvider,
+                uuidGenerator,
+                mapper
+        );
     }
 
     @Test
-    void shouldThrowExceptionWhenPendingSolicitationAlreadyExists() {
+    void shouldPropagateExceptionWhenValidationFails() {
         Project project = mock(Project.class);
+        RuntimeException exception = new RuntimeException("Validation failed.");
 
         when(projectReferenceProvider.provideOrThrow(projectId)).thenReturn(project);
-        when(repository.existsByUserAndProjectAndStatus(
-                userId,
-                projectId,
-                ProjectSolicitationStatus.PENDING
-        )).thenReturn(true);
+
+        doThrow(exception).when(solicitationValidator)
+                .checkUserIsNotProjectMember(userId, projectId);
 
         assertThatThrownBy(() -> service.execute(userId, projectId))
-                .isInstanceOf(ProjectSolicitationAlreadyPendingException.class)
-                .extracting("errorCode")
-                .isEqualTo(ErrorCode.PROJECT_SOLICITATION_ALREADY_PENDING);
+                .isSameAs(exception);
 
-        verify(repository, never()).save(any(ProjectSolicitation.class));
-        verifyNoInteractions(userReferenceProvider, uuidGenerator, mapper);
+        verify(projectReferenceProvider).provideOrThrow(projectId);
+        verify(solicitationValidator).checkUserIsNotProjectMember(userId, projectId);
+        verify(solicitationValidator, never())
+                .checkExistsAlreadyPending(any(), any());
+
+        verifyNoInteractions(repository, userReferenceProvider, uuidGenerator, mapper);
     }
 }

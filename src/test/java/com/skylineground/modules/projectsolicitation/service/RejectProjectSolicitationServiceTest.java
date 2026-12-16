@@ -1,0 +1,167 @@
+package com.skylineground.modules.projectsolicitation.service;
+
+import com.skylineground.modules.identity.user.persistence.User;
+import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
+import com.skylineground.modules.project.persistence.Project;
+import com.skylineground.modules.projectmember.security.ProjectPermissionChecker;
+import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
+import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationNotPendingException;
+import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
+import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
+import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
+import com.skylineground.shared.exception.AppException;
+import com.skylineground.shared.exception.ErrorCode;
+import com.skylineground.shared.security.exception.ForbiddenAccessException;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class RejectProjectSolicitationServiceTest {
+
+    @Mock
+    private ProjectSolicitationRepository repository;
+
+    @Mock
+    private ProjectSolicitationValidator solicitationValidator;
+
+    @Mock
+    private ProjectPermissionChecker projectPermissionChecker;
+
+    @Mock
+    private UserReferenceProvider userReferenceProvider;
+
+    @Mock
+    private ProjectSolicitationMapper mapper;
+
+    @InjectMocks
+    private RejectProjectSolicitationService service;
+
+    @Test
+    void shouldThrowExceptionWhenSolicitationDoesNotExist() {
+        UUID solicitationId = UUID.randomUUID();
+        UUID reviewerId = UUID.randomUUID();
+
+        when(repository.findById(solicitationId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
+                .isInstanceOf(AppException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+
+        verify(repository).findById(solicitationId);
+        verifyNoMoreInteractions(repository);
+
+        verifyNoInteractions(
+                solicitationValidator,
+                projectPermissionChecker,
+                userReferenceProvider,
+                mapper
+        );
+    }
+
+    @Test
+    void shouldValidateSolicitationBeforeCheckingPermission() {
+        UUID solicitationId = UUID.randomUUID();
+        UUID reviewerId = UUID.randomUUID();
+
+        ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
+
+        when(repository.findById(solicitationId))
+                .thenReturn(Optional.of(solicitation));
+
+        doThrow(new ProjectSolicitationNotPendingException(solicitationId))
+                .when(solicitationValidator)
+                .checkStatusIsPending(solicitation);
+
+        assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
+                .isInstanceOf(ProjectSolicitationNotPendingException.class);
+
+        verify(solicitationValidator).checkStatusIsPending(solicitation);
+
+        verifyNoInteractions(
+                projectPermissionChecker,
+                userReferenceProvider,
+                mapper
+        );
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void shouldCheckPermissionBeforeRejectingSolicitation() {
+        UUID solicitationId = UUID.randomUUID();
+        UUID reviewerId = UUID.randomUUID();
+        UUID projectId = UUID.randomUUID();
+
+        ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
+        Project project = mock(Project.class);
+
+        when(repository.findById(solicitationId))
+                .thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
+
+        doThrow(new ForbiddenAccessException())
+                .when(projectPermissionChecker)
+                .checkCanReviewJoinSolicitation(projectId, reviewerId);
+
+        assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
+                .isInstanceOf(ForbiddenAccessException.class);
+
+        verify(solicitationValidator).checkStatusIsPending(solicitation);
+        verify(projectPermissionChecker)
+                .checkCanReviewJoinSolicitation(projectId, reviewerId);
+
+        verifyNoInteractions(userReferenceProvider, mapper);
+        verify(repository, never()).save(any());
+        verify(solicitation, never()).reject(any());
+    }
+
+    @Test
+    void shouldRejectSolicitationSuccessfully() {
+        UUID solicitationId = UUID.randomUUID();
+        UUID reviewerId = UUID.randomUUID();
+        UUID projectId = UUID.randomUUID();
+
+        ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
+        ProjectSolicitation savedSolicitation = mock(ProjectSolicitation.class);
+        Project project = mock(Project.class);
+        User reviewer = mock(User.class);
+
+        ProjectSolicitationDetailsResponse response =
+                mock(ProjectSolicitationDetailsResponse.class);
+
+        when(repository.findById(solicitationId))
+                .thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
+        when(userReferenceProvider.provide(reviewerId)).thenReturn(reviewer);
+        when(repository.save(solicitation)).thenReturn(savedSolicitation);
+        when(mapper.toDetailsResponse(savedSolicitation)).thenReturn(response);
+
+        ProjectSolicitationDetailsResponse result =
+                service.execute(solicitationId, reviewerId);
+
+        assertThat(result).isSameAs(response);
+
+        verify(solicitationValidator).checkStatusIsPending(solicitation);
+        verify(projectPermissionChecker)
+                .checkCanReviewJoinSolicitation(projectId, reviewerId);
+        verify(userReferenceProvider).provide(reviewerId);
+
+        verify(solicitation).reject(reviewer);
+        verify(repository).save(solicitation);
+        verify(mapper).toDetailsResponse(savedSolicitation);
+    }
+}

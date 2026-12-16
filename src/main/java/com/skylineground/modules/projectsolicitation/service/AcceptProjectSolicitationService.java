@@ -1,0 +1,57 @@
+package com.skylineground.modules.projectsolicitation.service;
+
+import com.skylineground.modules.identity.user.persistence.User;
+import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
+import com.skylineground.modules.projectmember.security.ProjectPermissionChecker;
+import com.skylineground.modules.projectmember.service.AddProjectContributorService;
+import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
+import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
+import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
+import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
+import com.skylineground.shared.exception.AppException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class AcceptProjectSolicitationService {
+
+    private final ProjectSolicitationRepository repository;
+    private final ProjectSolicitationValidator solicitationValidator;
+    private final ProjectPermissionChecker projectPermissionChecker;
+    private final AddProjectContributorService addProjectContributorService;
+    private final UserReferenceProvider userReferenceProvider;
+    private final ProjectSolicitationMapper mapper;
+
+    @Transactional
+    public ProjectSolicitationDetailsResponse execute(UUID solicitationId, UUID reviewerId) {
+
+        ProjectSolicitation solicitation = repository.findById(solicitationId)
+                .orElseThrow(() -> AppException.resourceNotFound(
+                        "Project Solicitation", solicitationId)
+                );
+
+        solicitationValidator.checkStatusIsPending(solicitation);
+
+        UUID projectId = solicitation.getProject().getId();
+        projectPermissionChecker.checkCanReviewJoinSolicitation(projectId, reviewerId);
+
+        User reviewer = userReferenceProvider.provide(reviewerId);
+
+        solicitation.accept(reviewer);
+
+        ProjectSolicitation savedProjectSolicitation = repository.save(solicitation);
+
+        addProjectContributorService.execute(
+                savedProjectSolicitation.getProject(),
+                savedProjectSolicitation.getUser(),
+                savedProjectSolicitation.getReviewer()
+        );
+
+        return mapper.toDetailsResponse(savedProjectSolicitation);
+    }
+}

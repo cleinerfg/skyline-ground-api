@@ -1,3 +1,4 @@
+
 package com.skylineground.modules.projectsolicitation.persistence;
 
 import com.skylineground.modules.identity.user.persistence.User;
@@ -55,13 +56,21 @@ public class ProjectSolicitation extends BaseEntity {
         this.user = user;
     }
 
-    public void applyReview(User reviewer, boolean approve) {
-        this.reviewer = reviewer;
-        this.status = approve ? ProjectSolicitationStatus.APPROVED : ProjectSolicitationStatus.REJECTED;
-        this.reviewedAt = Instant.now();
+    public void accept(User reviewer) {
+        review(reviewer, ProjectSolicitationStatus.ACCEPTED);
+    }
+
+    public void reject(User reviewer) {
+        review(reviewer, ProjectSolicitationStatus.REJECTED);
     }
 
     public void cancel() {
         this.status = ProjectSolicitationStatus.CANCELED;
+    }
+
+    private void review(User reviewer, ProjectSolicitationStatus status) {
+        this.reviewer = reviewer;
+        this.status = status;
+        this.reviewedAt = Instant.now();
     }
 }
