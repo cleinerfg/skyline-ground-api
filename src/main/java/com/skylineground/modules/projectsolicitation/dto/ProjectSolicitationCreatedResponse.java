@@ -7,13 +7,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Builder
-public record CreateProjectSolicitationResponse(
+public record ProjectSolicitationCreatedResponse(
         UUID id,
         UUID projectId,
         UUID userId,
         ProjectSolicitationStatus status,
-        UUID reviewerId,
-        Instant reviewedAt,
         Instant createdAt
 ) {
 }
