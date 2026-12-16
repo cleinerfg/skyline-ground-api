@@ -146,7 +146,6 @@ class AcceptProjectSolicitationServiceTest {
         UUID projectId = UUID.randomUUID();
 
         ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
-        ProjectSolicitation savedSolicitation = mock(ProjectSolicitation.class);
 
         Project project = mock(Project.class);
         User reviewer = mock(User.class);
@@ -159,16 +158,13 @@ class AcceptProjectSolicitationServiceTest {
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getProject()).thenReturn(project);
         when(project.getId()).thenReturn(projectId);
-
         when(userReferenceProvider.provide(reviewerId)).thenReturn(reviewer);
 
-        when(repository.save(solicitation)).thenReturn(savedSolicitation);
-        when(savedSolicitation.getProject()).thenReturn(project);
-        when(savedSolicitation.getUser()).thenReturn(user);
-        when(savedSolicitation.getReviewer()).thenReturn(reviewer);
+        when(repository.save(solicitation)).thenReturn(solicitation);
+        when(solicitation.getUser()).thenReturn(user);
+        when(solicitation.getReviewer()).thenReturn(reviewer);
 
-        when(repository.save(savedSolicitation)).thenReturn(savedSolicitation);
-        when(mapper.toDetailsResponse(savedSolicitation)).thenReturn(response);
+        when(mapper.toDetailsResponse(solicitation)).thenReturn(response);
 
         ProjectSolicitationDetailsResponse result =
                 service.execute(solicitationId, reviewerId);
@@ -185,8 +181,9 @@ class AcceptProjectSolicitationServiceTest {
         verify(repository).save(solicitation);
         verify(addProjectContributorService)
                 .execute(project, user, reviewer);
-        verify(repository).save(savedSolicitation);
 
-        verify(mapper).toDetailsResponse(savedSolicitation);
+        verify(mapper).toDetailsResponse(solicitation);
+
+        verifyNoMoreInteractions(repository);
     }
 }
