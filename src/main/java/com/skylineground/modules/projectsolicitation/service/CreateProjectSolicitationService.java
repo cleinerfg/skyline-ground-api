@@ -4,7 +4,7 @@ import com.skylineground.modules.identity.user.persistence.UserReferenceProvider
 import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectReferenceProvider;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
-import com.skylineground.modules.projectsolicitation.dto.CreateProjectSolicitationResponse;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationCreatedResponse;
 import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
@@ -27,7 +27,7 @@ public class CreateProjectSolicitationService {
     private final ProjectSolicitationMapper mapper;
 
     @Transactional
-    public CreateProjectSolicitationResponse execute(UUID userId, UUID projectId) {
+    public ProjectSolicitationCreatedResponse execute(UUID userId, UUID projectId) {
 
         Project project = projectReferenceProvider.provideOrThrow(projectId);
 
@@ -42,6 +42,6 @@ public class CreateProjectSolicitationService {
 
         ProjectSolicitation savedSolicitation = repository.save(solicitation);
 
-        return mapper.toCreateResponse(savedSolicitation, userId, projectId);
+        return mapper.toCreatedResponse(savedSolicitation);
     }
 }

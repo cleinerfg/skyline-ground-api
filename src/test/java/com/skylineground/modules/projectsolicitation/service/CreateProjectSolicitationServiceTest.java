@@ -1,4 +1,3 @@
-
 package com.skylineground.modules.projectsolicitation.service;
 
 import com.skylineground.modules.identity.user.persistence.User;
@@ -7,7 +6,7 @@ import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectReferenceProvider;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
-import com.skylineground.modules.projectsolicitation.dto.CreateProjectSolicitationResponse;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationCreatedResponse;
 import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
@@ -25,7 +24,6 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -62,21 +60,18 @@ class CreateProjectSolicitationServiceTest {
         User user = mock(User.class);
         Project project = mock(Project.class);
 
-        CreateProjectSolicitationResponse expectedResponse =
-                mock(CreateProjectSolicitationResponse.class);
+        ProjectSolicitationCreatedResponse expectedResponse =
+                mock(ProjectSolicitationCreatedResponse.class);
 
         when(projectReferenceProvider.provideOrThrow(projectId)).thenReturn(project);
         when(uuidGenerator.generate()).thenReturn(solicitationId);
         when(userReferenceProvider.provide(userId)).thenReturn(user);
         when(repository.save(any(ProjectSolicitation.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
-        when(mapper.toCreateResponse(
-                any(ProjectSolicitation.class),
-                eq(userId),
-                eq(projectId)
-        )).thenReturn(expectedResponse);
+        when(mapper.toCreatedResponse(any(ProjectSolicitation.class)))
+                .thenReturn(expectedResponse);
 
-        CreateProjectSolicitationResponse result = service.execute(userId, projectId);
+        ProjectSolicitationCreatedResponse result = service.execute(userId, projectId);
 
         ArgumentCaptor<ProjectSolicitation> captor =
                 ArgumentCaptor.forClass(ProjectSolicitation.class);
@@ -96,7 +91,9 @@ class CreateProjectSolicitationServiceTest {
         verify(projectReferenceProvider).provideOrThrow(projectId);
         verify(solicitationValidator).checkUserIsNotProjectMember(userId, projectId);
         verify(solicitationValidator).checkExistsAlreadyPending(userId, projectId);
-        verify(mapper).toCreateResponse(savedSolicitation, userId, projectId);
+        verify(userReferenceProvider).provide(userId);
+        verify(uuidGenerator).generate();
+        verify(mapper).toCreatedResponse(savedSolicitation);
     }
 
     @Test
