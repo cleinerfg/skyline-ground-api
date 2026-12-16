@@ -1,5 +1,7 @@
 package com.skylineground.modules.projectsolicitation.service;
 
+import com.skylineground.modules.projectmember.persistence.membership.ProjectMembership;
+import com.skylineground.modules.projectmember.persistence.membership.ProjectMembershipFinder;
 import com.skylineground.modules.projectmember.security.ProjectPermissionChecker;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
@@ -20,6 +22,7 @@ import java.util.UUID;
 public class ListProjectSolicitationsService {
 
     private final ProjectSolicitationRepository repository;
+    private final ProjectMembershipFinder membershipFinder;
     private final ProjectPermissionChecker projectPermissionChecker;
     private final ProjectSolicitationMapper solicitationMapper;
     private final PageResponseMapper pageResponseMapper;
@@ -30,7 +33,8 @@ public class ListProjectSolicitationsService {
             UUID userId,
             Pageable pageable
     ) {
-        projectPermissionChecker.checkCanListSolicitations(projectId, userId);
+        ProjectMembership membership = membershipFinder.findOrThrow(userId, projectId);
+        projectPermissionChecker.checkCanListSolicitations(membership);
 
         Page<ProjectSolicitation> page =
                 repository.findAllByProjectId(projectId, pageable);

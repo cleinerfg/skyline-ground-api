@@ -1,36 +1,43 @@
-
 package com.skylineground.modules.projectsolicitation.service;
 
+import com.skylineground.modules.projectmember.persistence.membership.ProjectMembership;
+import com.skylineground.modules.projectmember.persistence.membership.ProjectMembershipFinder;
 import com.skylineground.modules.projectmember.security.ProjectPermissionChecker;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
+import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.pagination.PageResponse;
 import com.skylineground.shared.pagination.PageResponseMapper;
 import com.skylineground.shared.security.exception.ForbiddenAccessException;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InOrder;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ListProjectSolicitationsServiceTest {
 
+    private final UUID projectId = UUID.randomUUID();
+    private final UUID userId = UUID.randomUUID();
+
     @Mock
     private ProjectSolicitationRepository repository;
+
+    @Mock
+    private ProjectMembershipFinder membershipFinder;
 
     @Mock
     private ProjectPermissionChecker projectPermissionChecker;
@@ -38,116 +45,107 @@ class ListProjectSolicitationsServiceTest {
     @Mock
     private ProjectSolicitationMapper solicitationMapper;
 
+    @Mock
+    private PageResponseMapper pageResponseMapper;
+
+    @Mock
+    private Pageable pageable;
+
+    @Mock
+    private ProjectMembership membership;
+
+    @Mock
+    private ProjectSolicitation solicitation;
+
+    @Mock
+    private ProjectSolicitationDetailsResponse detailsResponse;
+
+    @Mock
+    private Page<ProjectSolicitation> page;
+
+    @Mock
+    private PageResponse<ProjectSolicitationDetailsResponse> expectedResponse;
+
+    @Captor
+    private ArgumentCaptor<Function<ProjectSolicitation, ProjectSolicitationDetailsResponse>> mapperCaptor;
+
+    @InjectMocks
     private ListProjectSolicitationsService service;
 
-    @BeforeEach
-    void setUp() {
-        service = new ListProjectSolicitationsService(
-                repository,
-                projectPermissionChecker,
-                solicitationMapper,
-                new PageResponseMapper()
-        );
+    @Test
+    void shouldThrowWhenMembershipIsNotFound(@Mock AppException exception) {
+        when(membershipFinder.findOrThrow(userId, projectId))
+                .thenThrow(exception);
+
+        assertThatThrownBy(() -> service.execute(projectId, userId, pageable))
+                .isSameAs(exception);
+
+        verify(membershipFinder).findOrThrow(userId, projectId);
+        verifyNoInteractions(projectPermissionChecker, repository, solicitationMapper, pageResponseMapper);
     }
 
     @Test
-    void shouldCheckPermissionBeforeListingSolicitations() {
-        UUID projectId = UUID.randomUUID();
-        UUID userId = UUID.randomUUID();
-        PageRequest pageable = PageRequest.of(0, 10);
+    void shouldCheckPermissionBeforeListingSolicitations(@Mock ForbiddenAccessException exception) {
+        when(membershipFinder.findOrThrow(userId, projectId))
+                .thenReturn(membership);
 
-        doThrow(new ForbiddenAccessException())
+        doThrow(exception)
                 .when(projectPermissionChecker)
-                .checkCanListSolicitations(projectId, userId);
+                .checkCanListSolicitations(membership);
 
         assertThatThrownBy(() -> service.execute(projectId, userId, pageable))
-                .isInstanceOf(ForbiddenAccessException.class);
+                .isSameAs(exception);
 
-        verify(projectPermissionChecker)
-                .checkCanListSolicitations(projectId, userId);
+        InOrder inOrder = inOrder(membershipFinder, projectPermissionChecker);
+        inOrder.verify(membershipFinder).findOrThrow(userId, projectId);
+        inOrder.verify(projectPermissionChecker).checkCanListSolicitations(membership);
 
-        verifyNoInteractions(repository, solicitationMapper);
+        verifyNoInteractions(repository, solicitationMapper, pageResponseMapper);
     }
 
     @Test
     void shouldListProjectSolicitations() {
-        UUID projectId = UUID.randomUUID();
-        UUID userId = UUID.randomUUID();
-
-        PageRequest pageable = PageRequest.of(0, 10);
-
-        ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
-
-        ProjectSolicitationDetailsResponse detailsResponse =
-                mock(ProjectSolicitationDetailsResponse.class);
-
-        Page<ProjectSolicitation> page = new PageImpl<>(
-                List.of(solicitation),
-                pageable,
-                1
-        );
-
+        when(membershipFinder.findOrThrow(userId, projectId))
+                .thenReturn(membership);
         when(repository.findAllByProjectId(projectId, pageable))
                 .thenReturn(page);
-
+        when(pageResponseMapper.toResponse(eq(page), mapperCaptor.capture()))
+                .thenReturn(expectedResponse);
         when(solicitationMapper.toDetailsResponse(solicitation))
                 .thenReturn(detailsResponse);
 
         PageResponse<ProjectSolicitationDetailsResponse> result =
                 service.execute(projectId, userId, pageable);
 
-        assertThat(result.content()).containsExactly(detailsResponse);
-        assertThat(result.page()).isZero();
-        assertThat(result.size()).isEqualTo(10);
-        assertThat(result.totalElements()).isEqualTo(1);
-        assertThat(result.totalPages()).isEqualTo(1);
-        assertThat(result.first()).isTrue();
-        assertThat(result.last()).isTrue();
+        assertThat(result).isSameAs(expectedResponse);
+        assertThat(mapperCaptor.getValue().apply(solicitation)).isSameAs(detailsResponse);
 
         InOrder inOrder = inOrder(
+                membershipFinder,
                 projectPermissionChecker,
                 repository,
-                solicitationMapper
+                pageResponseMapper
         );
-
-        inOrder.verify(projectPermissionChecker)
-                .checkCanListSolicitations(projectId, userId);
-
-        inOrder.verify(repository)
-                .findAllByProjectId(projectId, pageable);
-
-        inOrder.verify(solicitationMapper)
-                .toDetailsResponse(solicitation);
+        inOrder.verify(membershipFinder).findOrThrow(userId, projectId);
+        inOrder.verify(projectPermissionChecker).checkCanListSolicitations(membership);
+        inOrder.verify(repository).findAllByProjectId(projectId, pageable);
+        inOrder.verify(pageResponseMapper).toResponse(eq(page), any());
     }
 
     @Test
     void shouldReturnEmptyPageWhenProjectHasNoSolicitations() {
-        UUID projectId = UUID.randomUUID();
-        UUID userId = UUID.randomUUID();
-
-        PageRequest pageable = PageRequest.of(0, 10);
-
-        Page<ProjectSolicitation> page = Page.empty(pageable);
-
+        when(membershipFinder.findOrThrow(userId, projectId))
+                .thenReturn(membership);
         when(repository.findAllByProjectId(projectId, pageable))
                 .thenReturn(page);
+        doReturn(expectedResponse)
+                .when(pageResponseMapper)
+                .toResponse(eq(page), any());
 
         PageResponse<ProjectSolicitationDetailsResponse> result =
                 service.execute(projectId, userId, pageable);
 
-        assertThat(result.content()).isEmpty();
-        assertThat(result.page()).isZero();
-        assertThat(result.size()).isEqualTo(10);
-        assertThat(result.totalElements()).isZero();
-        assertThat(result.totalPages()).isZero();
-        assertThat(result.first()).isTrue();
-        assertThat(result.last()).isTrue();
-
-        verify(projectPermissionChecker)
-                .checkCanListSolicitations(projectId, userId);
-
-        verify(repository).findAllByProjectId(projectId, pageable);
-
+        assertThat(result).isSameAs(expectedResponse);
         verifyNoInteractions(solicitationMapper);
     }
 }
