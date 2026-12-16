@@ -38,7 +38,7 @@ public class AcceptProjectSolicitationService {
         solicitationValidator.checkStatusIsPending(solicitation);
 
         UUID projectId = solicitation.getProject().getId();
-        projectPermissionChecker.checkCanAcceptJoinRequest(projectId, reviewerId);
+        projectPermissionChecker.checkCanReviewJoinSolicitation(projectId, reviewerId);
 
         User reviewer = userReferenceProvider.provide(reviewerId);
 

@@ -18,7 +18,7 @@ public class ProjectPermissionChecker {
         requireAtLeast(projectId, userId, ProjectRole.CONTRIBUTOR);
     }
 
-    public void checkCanAcceptJoinRequest(UUID projectId, UUID userId) {
+    public void checkCanReviewJoinSolicitation(UUID projectId, UUID userId) {
         requireAtLeast(projectId, userId, ProjectRole.ADMIN);
     }
 

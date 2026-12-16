@@ -121,14 +121,14 @@ class AcceptProjectSolicitationServiceTest {
 
         doThrow(new ForbiddenAccessException())
                 .when(projectPermissionChecker)
-                .checkCanAcceptJoinRequest(projectId, reviewerId);
+                .checkCanReviewJoinSolicitation(projectId, reviewerId);
 
         assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
                 .isInstanceOf(ForbiddenAccessException.class);
 
         verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(projectPermissionChecker)
-                .checkCanAcceptJoinRequest(projectId, reviewerId);
+                .checkCanReviewJoinSolicitation(projectId, reviewerId);
 
         verifyNoInteractions(
                 userReferenceProvider,
@@ -177,7 +177,7 @@ class AcceptProjectSolicitationServiceTest {
 
         verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(projectPermissionChecker)
-                .checkCanAcceptJoinRequest(projectId, reviewerId);
+                .checkCanReviewJoinSolicitation(projectId, reviewerId);
         verify(userReferenceProvider).provide(reviewerId);
 
         verify(solicitation).accept(reviewer);

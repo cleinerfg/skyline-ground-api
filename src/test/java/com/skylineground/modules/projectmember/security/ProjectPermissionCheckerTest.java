@@ -46,7 +46,7 @@ class ProjectPermissionCheckerTest {
     void shouldAllowAcceptJoinRequestWhenUserIsAdmin() {
         mockRole(ProjectRole.ADMIN);
 
-        checker.checkCanAcceptJoinRequest(projectId, userId);
+        checker.checkCanReviewJoinSolicitation(projectId, userId);
     }
 
     @Test
