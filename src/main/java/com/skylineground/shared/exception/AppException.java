@@ -37,6 +37,18 @@ public class AppException extends RuntimeException {
                 "The %s with identifier '%s' was not found".formatted(resource, id));
     }
 
+    public static AppException resourceNotFound(
+            String resource,
+            String id1Name,
+            UUID id1,
+            String id2Name,
+            UUID id2) {
+        return new AppException(ErrorCode.RESOURCE_NOT_FOUND,
+                "The %s with identifiers: (%s) '%s' and (%s) '%s' was not found"
+                        .formatted(resource, id1Name, id1, id2Name, id2)
+        );
+    }
+
     public static AppException invalidPeriod(String startPeriod, String endPeriod) {
         return new AppException(ErrorCode.INVALID_PERIOD,
                 "The period from '%s' to '%s' is not valid".formatted(startPeriod, endPeriod));
