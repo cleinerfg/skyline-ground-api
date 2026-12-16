@@ -18,6 +18,10 @@ public class ProjectPermissionChecker {
         requireAtLeast(projectId, userId, ProjectRole.CONTRIBUTOR);
     }
 
+    public void checkCanListSolicitations(UUID projectId, UUID userId) {
+        requireAtLeast(projectId, userId, ProjectRole.ADMIN);
+    }
+
     public void checkCanReviewJoinSolicitation(UUID projectId, UUID userId) {
         requireAtLeast(projectId, userId, ProjectRole.ADMIN);
     }
