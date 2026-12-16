@@ -3,6 +3,9 @@ package com.skylineground.modules.projectsolicitation.service;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.project.persistence.Project;
+import com.skylineground.modules.projectmember.constant.ProjectRole;
+import com.skylineground.modules.projectmember.persistence.membership.ProjectMembership;
+import com.skylineground.modules.projectmember.persistence.membership.ProjectMembershipFinder;
 import com.skylineground.modules.projectmember.security.ProjectPermissionChecker;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
@@ -31,6 +34,9 @@ class RejectProjectSolicitationServiceTest {
 
     @Mock
     private ProjectSolicitationRepository repository;
+
+    @Mock
+    private ProjectMembershipFinder membershipFinder;
 
     @Mock
     private ProjectSolicitationValidator solicitationValidator;
@@ -63,6 +69,7 @@ class RejectProjectSolicitationServiceTest {
         verifyNoMoreInteractions(repository);
 
         verifyNoInteractions(
+                membershipFinder,
                 solicitationValidator,
                 projectPermissionChecker,
                 userReferenceProvider,
@@ -90,6 +97,7 @@ class RejectProjectSolicitationServiceTest {
         verify(solicitationValidator).checkStatusIsPending(solicitation);
 
         verifyNoInteractions(
+                membershipFinder,
                 projectPermissionChecker,
                 userReferenceProvider,
                 mapper
@@ -99,7 +107,7 @@ class RejectProjectSolicitationServiceTest {
     }
 
     @Test
-    void shouldCheckPermissionBeforeRejectingSolicitation() {
+    void shouldThrowWhenReviewerMembershipIsNotFound() {
         UUID solicitationId = UUID.randomUUID();
         UUID reviewerId = UUID.randomUUID();
         UUID projectId = UUID.randomUUID();
@@ -111,17 +119,61 @@ class RejectProjectSolicitationServiceTest {
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getProject()).thenReturn(project);
         when(project.getId()).thenReturn(projectId);
+        when(membershipFinder.findOrThrow(reviewerId, projectId))
+                .thenThrow(AppException.resourceNotFound(
+                        "Project Member", "User Id", reviewerId, "Project Id", projectId));
+
+        assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
+                .isInstanceOf(AppException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+
+        verify(solicitationValidator).checkStatusIsPending(solicitation);
+        verify(membershipFinder).findOrThrow(reviewerId, projectId);
+
+        verifyNoInteractions(
+                projectPermissionChecker,
+                userReferenceProvider,
+                mapper
+        );
+
+        verify(repository, never()).save(any());
+        verify(solicitation, never()).reject(any());
+    }
+
+    @Test
+    void shouldCheckPermissionBeforeRejectingSolicitation() {
+        UUID solicitationId = UUID.randomUUID();
+        UUID reviewerId = UUID.randomUUID();
+        UUID projectId = UUID.randomUUID();
+
+        ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
+        Project project = mock(Project.class);
+        ProjectMembership membership = new ProjectMembership(
+                UUID.randomUUID(),
+                reviewerId,
+                projectId,
+                ProjectRole.CONTRIBUTOR
+        );
+
+        when(repository.findById(solicitationId))
+                .thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
+        when(membershipFinder.findOrThrow(reviewerId, projectId))
+                .thenReturn(membership);
 
         doThrow(new ForbiddenAccessException())
                 .when(projectPermissionChecker)
-                .checkCanReviewJoinSolicitation(projectId, reviewerId);
+                .checkCanReviewJoinSolicitation(membership);
 
         assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
                 .isInstanceOf(ForbiddenAccessException.class);
 
         verify(solicitationValidator).checkStatusIsPending(solicitation);
+        verify(membershipFinder).findOrThrow(reviewerId, projectId);
         verify(projectPermissionChecker)
-                .checkCanReviewJoinSolicitation(projectId, reviewerId);
+                .checkCanReviewJoinSolicitation(membership);
 
         verifyNoInteractions(userReferenceProvider, mapper);
         verify(repository, never()).save(any());
@@ -137,6 +189,12 @@ class RejectProjectSolicitationServiceTest {
         ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
         ProjectSolicitation savedSolicitation = mock(ProjectSolicitation.class);
         Project project = mock(Project.class);
+        ProjectMembership membership = new ProjectMembership(
+                UUID.randomUUID(),
+                reviewerId,
+                projectId,
+                ProjectRole.ADMIN
+        );
         User reviewer = mock(User.class);
 
         ProjectSolicitationDetailsResponse response =
@@ -146,6 +204,8 @@ class RejectProjectSolicitationServiceTest {
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getProject()).thenReturn(project);
         when(project.getId()).thenReturn(projectId);
+        when(membershipFinder.findOrThrow(reviewerId, projectId))
+                .thenReturn(membership);
         when(userReferenceProvider.provide(reviewerId)).thenReturn(reviewer);
         when(repository.save(solicitation)).thenReturn(savedSolicitation);
         when(mapper.toDetailsResponse(savedSolicitation)).thenReturn(response);
@@ -156,8 +216,9 @@ class RejectProjectSolicitationServiceTest {
         assertThat(result).isSameAs(response);
 
         verify(solicitationValidator).checkStatusIsPending(solicitation);
+        verify(membershipFinder).findOrThrow(reviewerId, projectId);
         verify(projectPermissionChecker)
-                .checkCanReviewJoinSolicitation(projectId, reviewerId);
+                .checkCanReviewJoinSolicitation(membership);
         verify(userReferenceProvider).provide(reviewerId);
 
         verify(solicitation).reject(reviewer);
