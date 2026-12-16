@@ -1,10 +1,15 @@
 package com.skylineground.modules.projectsolicitation.web;
 
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationCreatedResponse;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
+import com.skylineground.modules.projectsolicitation.service.AcceptProjectSolicitationService;
 import com.skylineground.modules.projectsolicitation.service.CancelProjectSolicitationService;
 import com.skylineground.modules.projectsolicitation.service.CreateProjectSolicitationService;
+import com.skylineground.modules.projectsolicitation.service.RejectProjectSolicitationService;
+import com.skylineground.modules.projectsolicitation.web.doc.AcceptProjectSolicitationDoc;
 import com.skylineground.modules.projectsolicitation.web.doc.CancelProjectSolicitationDoc;
 import com.skylineground.modules.projectsolicitation.web.doc.CreateProjectSolicitationDoc;
+import com.skylineground.modules.projectsolicitation.web.doc.RejectProjectSolicitationDoc;
 import com.skylineground.shared.security.SecurityContextService;
 import com.skylineground.shared.security.jwt.TokenPayload;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,6 +30,8 @@ public class ProjectSolicitationController {
 
     private final CreateProjectSolicitationService createService;
     private final CancelProjectSolicitationService cancelService;
+    private final AcceptProjectSolicitationService acceptService;
+    private final RejectProjectSolicitationService rejectService;
     private final SecurityContextService securityContextService;
 
     @CreateProjectSolicitationDoc
@@ -56,5 +63,31 @@ public class ProjectSolicitationController {
         cancelService.execute(payload.id(), id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @AcceptProjectSolicitationDoc
+    @PatchMapping("/projects/solicitations/{id}/accept")
+    public ResponseEntity<ProjectSolicitationDetailsResponse> accept(
+            @PathVariable UUID id
+    ) {
+        TokenPayload payload = securityContextService.getAuthenticatedPayload();
+
+        ProjectSolicitationDetailsResponse response =
+                acceptService.execute(id, payload.id());
+
+        return ResponseEntity.ok(response);
+    }
+
+    @RejectProjectSolicitationDoc
+    @PatchMapping("/projects/solicitations/{id}/reject")
+    public ResponseEntity<ProjectSolicitationDetailsResponse> reject(
+            @PathVariable UUID id
+    ) {
+        TokenPayload payload = securityContextService.getAuthenticatedPayload();
+
+        ProjectSolicitationDetailsResponse response =
+                rejectService.execute(id, payload.id());
+
+        return ResponseEntity.ok(response);
     }
 }
