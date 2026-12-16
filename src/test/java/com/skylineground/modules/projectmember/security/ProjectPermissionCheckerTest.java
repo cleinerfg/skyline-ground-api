@@ -1,93 +1,103 @@
-
 package com.skylineground.modules.projectmember.security;
 
 import com.skylineground.modules.projectmember.constant.ProjectRole;
-import com.skylineground.modules.projectmember.persistence.ProjectMemberRepository;
+import com.skylineground.modules.projectmember.persistence.membership.ProjectMembership;
 import com.skylineground.shared.security.exception.ForbiddenAccessException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Optional;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
 class ProjectPermissionCheckerTest {
 
-    @Mock
-    private ProjectMemberRepository repository;
-
-    @InjectMocks
     private ProjectPermissionChecker checker;
 
+    private UUID memberId;
     private UUID projectId;
     private UUID userId;
 
     @BeforeEach
     void setUp() {
+        checker = new ProjectPermissionChecker();
+        memberId = UUID.randomUUID();
         projectId = UUID.randomUUID();
         userId = UUID.randomUUID();
     }
 
     @Test
     void shouldAllowAccessWhenUserIsContributor() {
-        mockRole(ProjectRole.CONTRIBUTOR);
+        ProjectMembership membership = membershipWithRole(ProjectRole.CONTRIBUTOR);
 
-        checker.checkCanAccess(projectId, userId);
+        assertThatCode(() -> checker.checkCanAccess(membership))
+                .doesNotThrowAnyException();
     }
 
     @Test
-    void shouldAllowAcceptJoinRequestWhenUserIsAdmin() {
-        mockRole(ProjectRole.ADMIN);
+    void shouldAllowListSolicitationsWhenUserIsAdmin() {
+        ProjectMembership membership = membershipWithRole(ProjectRole.ADMIN);
 
-        checker.checkCanReviewJoinSolicitation(projectId, userId);
+        assertThatCode(() -> checker.checkCanListSolicitations(membership))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void shouldAllowReviewJoinSolicitationWhenUserIsAdmin() {
+        ProjectMembership membership = membershipWithRole(ProjectRole.ADMIN);
+
+        assertThatCode(() -> checker.checkCanReviewJoinSolicitation(membership))
+                .doesNotThrowAnyException();
     }
 
     @Test
     void shouldAllowApproveCostWhenUserIsAdmin() {
-        mockRole(ProjectRole.ADMIN);
+        ProjectMembership membership = membershipWithRole(ProjectRole.ADMIN);
 
-        checker.checkCanApproveCost(projectId, userId);
+        assertThatCode(() -> checker.checkCanApproveCost(membership))
+                .doesNotThrowAnyException();
     }
 
     @Test
     void shouldAllowApproveCapitalInjectionWhenUserIsAdmin() {
-        mockRole(ProjectRole.ADMIN);
+        ProjectMembership membership = membershipWithRole(ProjectRole.ADMIN);
 
-        checker.checkCanApproveCapitalInjection(projectId, userId);
+        assertThatCode(() -> checker.checkCanApproveCapitalInjection(membership))
+                .doesNotThrowAnyException();
     }
 
     @Test
-    void shouldAllowPromoteToAdminWhenUserIsOwner() {
-        mockRole(ProjectRole.OWNER);
+    void shouldAllowChangeMemberRoleWhenUserIsOwner() {
+        ProjectMembership membership = membershipWithRole(ProjectRole.OWNER);
 
-        checker.checkCanPromoteToAdmin(projectId, userId);
+        assertThatCode(() -> checker.checkCanChangeMemberRole(membership))
+                .doesNotThrowAnyException();
     }
 
     @Test
-    void shouldThrowForbiddenAccessExceptionWhenUserIsNotMember() {
-        mockRole(null);
+    void shouldThrowForbiddenAccessExceptionWhenMembershipIsNull() {
+        assertThatThrownBy(() -> checker.checkCanAccess(null))
+                .isInstanceOf(ForbiddenAccessException.class);
+    }
 
-        assertThatThrownBy(() -> checker.checkCanAccess(projectId, userId))
+    @Test
+    void shouldThrowForbiddenAccessExceptionWhenRoleIsNull() {
+        ProjectMembership membership = membershipWithRole(null);
+
+        assertThatThrownBy(() -> checker.checkCanAccess(membership))
                 .isInstanceOf(ForbiddenAccessException.class);
     }
 
     @Test
     void shouldThrowForbiddenAccessExceptionWhenUserHasInsufficientRole() {
-        mockRole(ProjectRole.CONTRIBUTOR);
+        ProjectMembership membership = membershipWithRole(ProjectRole.CONTRIBUTOR);
 
-        assertThatThrownBy(() -> checker.checkCanApproveCost(projectId, userId))
+        assertThatThrownBy(() -> checker.checkCanApproveCost(membership))
                 .isInstanceOf(ForbiddenAccessException.class);
     }
 
-    private void mockRole(ProjectRole role) {
-        when(repository.findRoleByProjectIdAndUserId(projectId, userId))
-                .thenReturn(Optional.ofNullable(role));
+    private ProjectMembership membershipWithRole(ProjectRole role) {
+        return new ProjectMembership(memberId, userId, projectId, role);
     }
 }
