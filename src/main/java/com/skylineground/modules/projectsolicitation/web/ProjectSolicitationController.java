@@ -2,18 +2,19 @@ package com.skylineground.modules.projectsolicitation.web;
 
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationCreatedResponse;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
-import com.skylineground.modules.projectsolicitation.service.AcceptProjectSolicitationService;
-import com.skylineground.modules.projectsolicitation.service.CancelProjectSolicitationService;
-import com.skylineground.modules.projectsolicitation.service.CreateProjectSolicitationService;
-import com.skylineground.modules.projectsolicitation.service.RejectProjectSolicitationService;
+import com.skylineground.modules.projectsolicitation.service.*;
 import com.skylineground.modules.projectsolicitation.web.doc.AcceptProjectSolicitationDoc;
 import com.skylineground.modules.projectsolicitation.web.doc.CancelProjectSolicitationDoc;
 import com.skylineground.modules.projectsolicitation.web.doc.CreateProjectSolicitationDoc;
 import com.skylineground.modules.projectsolicitation.web.doc.RejectProjectSolicitationDoc;
+import com.skylineground.shared.pagination.PageResponse;
 import com.skylineground.shared.security.SecurityContextService;
 import com.skylineground.shared.security.jwt.TokenPayload;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,6 +30,7 @@ import java.util.UUID;
 public class ProjectSolicitationController {
 
     private final CreateProjectSolicitationService createService;
+    private final ListProjectSolicitationsService listService;
     private final CancelProjectSolicitationService cancelService;
     private final AcceptProjectSolicitationService acceptService;
     private final RejectProjectSolicitationService rejectService;
@@ -51,6 +53,22 @@ public class ProjectSolicitationController {
                 .toUri();
 
         return ResponseEntity.created(uri).body(response);
+    }
+
+    @GetMapping("/projects/{projectId}/solicitations")
+    public PageResponse<ProjectSolicitationDetailsResponse> listProjectSolicitations(
+            @PathVariable UUID projectId,
+            @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable
+    ) {
+
+        TokenPayload payload = securityContextService.getAuthenticatedPayload();
+
+        return listService.execute(
+                projectId,
+                payload.id(),
+                pageable
+        );
     }
 
     @CancelProjectSolicitationDoc
