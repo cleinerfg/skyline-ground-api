@@ -35,7 +35,7 @@ public class TransferProjectOwnershipService {
                 .orElseThrow(() -> AppException.resourceNotFound("Project Member", newOwnerMemberId));
 
         UUID projectId = newOwner.getProject().getId();
-        ProjectMembership ownerMembership = membershipFinder.findOrThrow(currentOwnerUserId, projectId);
+        ProjectMembership ownerMembership = membershipFinder.findOrNull(currentOwnerUserId, projectId);
         permissionChecker.checkCanChangeMemberRole(ownerMembership);
 
         checkNotTransferringToSelf(newOwner, ownerMembership);

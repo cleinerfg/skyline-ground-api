@@ -67,15 +67,17 @@ class TransferProjectOwnershipServiceTest {
     }
 
     @Test
-    void shouldThrowWhenAssignerIsNotProjectMember() {
+    void shouldThrowForbiddenWhenAssignerIsNotProjectMember() {
         givenExistingNewOwner();
-        AppException notFound = AppException.resourceNotFound("Project Member", currentOwnerUserId);
-        when(membershipFinder.findOrThrow(currentOwnerUserId, projectId)).thenThrow(notFound);
+        when(membershipFinder.findOrNull(currentOwnerUserId, projectId)).thenReturn(null);
+
+        RuntimeException denied = new ForbiddenAccessException();
+        doThrow(denied).when(permissionChecker).checkCanChangeMemberRole(null);
 
         assertThatThrownBy(() -> service.execute(newOwnerMemberId, currentOwnerUserId))
-                .isSameAs(notFound);
+                .isSameAs(denied);
 
-        verifyNoInteractions(permissionChecker);
+        verify(permissionChecker).checkCanChangeMemberRole(null);
         verifyNothingChanged();
     }
 
@@ -146,7 +148,7 @@ class TransferProjectOwnershipServiceTest {
 
     private ProjectMembership givenAssignerMembership() {
         ProjectMembership membership = mock(ProjectMembership.class);
-        when(membershipFinder.findOrThrow(currentOwnerUserId, projectId)).thenReturn(membership);
+        when(membershipFinder.findOrNull(currentOwnerUserId, projectId)).thenReturn(membership);
         return membership;
     }
 
