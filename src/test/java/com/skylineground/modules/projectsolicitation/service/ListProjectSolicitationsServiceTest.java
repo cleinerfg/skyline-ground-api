@@ -7,7 +7,6 @@ import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
-import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.pagination.PageResponse;
 import com.skylineground.shared.pagination.PageResponseMapper;
 import com.skylineground.shared.security.exception.ForbiddenAccessException;
@@ -73,20 +72,26 @@ class ListProjectSolicitationsServiceTest {
     private ListProjectSolicitationsService service;
 
     @Test
-    void shouldThrowWhenMembershipIsNotFound(@Mock AppException exception) {
-        when(membershipFinder.findOrThrow(userId, projectId))
-                .thenThrow(exception);
+    void shouldThrowForbiddenWhenMembershipIsNotFound(@Mock ForbiddenAccessException exception) {
+        when(membershipFinder.findOrNull(userId, projectId))
+                .thenReturn(null);
+
+        doThrow(exception)
+                .when(projectPermissionChecker)
+                .checkCanListSolicitations(null);
 
         assertThatThrownBy(() -> service.execute(projectId, userId, pageable))
                 .isSameAs(exception);
 
-        verify(membershipFinder).findOrThrow(userId, projectId);
-        verifyNoInteractions(projectPermissionChecker, repository, solicitationMapper, pageResponseMapper);
+        InOrder inOrder = inOrder(membershipFinder, projectPermissionChecker);
+        inOrder.verify(membershipFinder).findOrNull(userId, projectId);
+        inOrder.verify(projectPermissionChecker).checkCanListSolicitations(null);
+        verifyNoInteractions(repository, solicitationMapper, pageResponseMapper);
     }
 
     @Test
     void shouldCheckPermissionBeforeListingSolicitations(@Mock ForbiddenAccessException exception) {
-        when(membershipFinder.findOrThrow(userId, projectId))
+        when(membershipFinder.findOrNull(userId, projectId))
                 .thenReturn(membership);
 
         doThrow(exception)
@@ -97,7 +102,7 @@ class ListProjectSolicitationsServiceTest {
                 .isSameAs(exception);
 
         InOrder inOrder = inOrder(membershipFinder, projectPermissionChecker);
-        inOrder.verify(membershipFinder).findOrThrow(userId, projectId);
+        inOrder.verify(membershipFinder).findOrNull(userId, projectId);
         inOrder.verify(projectPermissionChecker).checkCanListSolicitations(membership);
 
         verifyNoInteractions(repository, solicitationMapper, pageResponseMapper);
@@ -105,7 +110,7 @@ class ListProjectSolicitationsServiceTest {
 
     @Test
     void shouldListProjectSolicitations() {
-        when(membershipFinder.findOrThrow(userId, projectId))
+        when(membershipFinder.findOrNull(userId, projectId))
                 .thenReturn(membership);
         when(repository.findAllByProjectId(projectId, pageable))
                 .thenReturn(page);
@@ -126,7 +131,7 @@ class ListProjectSolicitationsServiceTest {
                 repository,
                 pageResponseMapper
         );
-        inOrder.verify(membershipFinder).findOrThrow(userId, projectId);
+        inOrder.verify(membershipFinder).findOrNull(userId, projectId);
         inOrder.verify(projectPermissionChecker).checkCanListSolicitations(membership);
         inOrder.verify(repository).findAllByProjectId(projectId, pageable);
         inOrder.verify(pageResponseMapper).toResponse(eq(page), any());
@@ -134,7 +139,7 @@ class ListProjectSolicitationsServiceTest {
 
     @Test
     void shouldReturnEmptyPageWhenProjectHasNoSolicitations() {
-        when(membershipFinder.findOrThrow(userId, projectId))
+        when(membershipFinder.findOrNull(userId, projectId))
                 .thenReturn(membership);
         when(repository.findAllByProjectId(projectId, pageable))
                 .thenReturn(page);

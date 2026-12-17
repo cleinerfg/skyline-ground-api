@@ -33,7 +33,7 @@ public class ListProjectSolicitationsService {
             UUID userId,
             Pageable pageable
     ) {
-        ProjectMembership membership = membershipFinder.findOrThrow(userId, projectId);
+        ProjectMembership membership = membershipFinder.findOrNull(userId, projectId);
         projectPermissionChecker.checkCanListSolicitations(membership);
 
         Page<ProjectSolicitation> page =
