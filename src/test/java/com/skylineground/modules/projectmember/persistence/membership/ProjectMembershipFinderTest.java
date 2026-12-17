@@ -1,8 +1,6 @@
 package com.skylineground.modules.projectmember.persistence.membership;
 
 import com.skylineground.modules.projectmember.persistence.ProjectMemberRepository;
-import com.skylineground.shared.exception.AppException;
-import com.skylineground.shared.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -13,7 +11,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,8 +30,7 @@ class ProjectMembershipFinderTest {
 
     @Test
     void find_shouldReturnMembershipWhenFound() {
-        when(repository.findMembershipByUserIdAndProjectId(userId, projectId))
-                .thenReturn(Optional.of(membership));
+        givenRepositoryMembership(membership);
 
         Optional<ProjectMembership> result = finder.find(userId, projectId);
 
@@ -45,8 +41,7 @@ class ProjectMembershipFinderTest {
 
     @Test
     void find_shouldReturnEmptyWhenMembershipIsNotFound() {
-        when(repository.findMembershipByUserIdAndProjectId(userId, projectId))
-                .thenReturn(Optional.empty());
+        givenRepositoryMembership(null);
 
         Optional<ProjectMembership> result = finder.find(userId, projectId);
 
@@ -56,11 +51,10 @@ class ProjectMembershipFinderTest {
     }
 
     @Test
-    void findOrThrow_shouldReturnMembershipWhenFound() {
-        when(repository.findMembershipByUserIdAndProjectId(userId, projectId))
-                .thenReturn(Optional.of(membership));
+    void findOrNull_shouldReturnMembershipWhenFound() {
+        givenRepositoryMembership(membership);
 
-        ProjectMembership result = finder.findOrThrow(userId, projectId);
+        ProjectMembership result = finder.findOrNull(userId, projectId);
 
         assertThat(result).isSameAs(membership);
         verify(repository).findMembershipByUserIdAndProjectId(userId, projectId);
@@ -68,16 +62,18 @@ class ProjectMembershipFinderTest {
     }
 
     @Test
-    void findOrThrow_shouldThrowWhenMembershipIsNotFound() {
-        when(repository.findMembershipByUserIdAndProjectId(userId, projectId))
-                .thenReturn(Optional.empty());
+    void findOrNull_shouldReturnNullWhenMembershipIsNotFound() {
+        givenRepositoryMembership(null);
 
-        assertThatThrownBy(() -> finder.findOrThrow(userId, projectId))
-                .isInstanceOf(AppException.class)
-                .extracting("errorCode")
-                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+        ProjectMembership result = finder.findOrNull(userId, projectId);
 
+        assertThat(result).isNull();
         verify(repository).findMembershipByUserIdAndProjectId(userId, projectId);
         verifyNoMoreInteractions(repository);
+    }
+
+    private void givenRepositoryMembership(ProjectMembership targetMembership) {
+        when(repository.findMembershipByUserIdAndProjectId(userId, projectId))
+                .thenReturn(Optional.ofNullable(targetMembership));
     }
 }
