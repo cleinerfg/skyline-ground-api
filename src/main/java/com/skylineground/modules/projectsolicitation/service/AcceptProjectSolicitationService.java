@@ -41,7 +41,7 @@ public class AcceptProjectSolicitationService {
         solicitationValidator.checkStatusIsPending(solicitation);
 
         UUID projectId = solicitation.getProject().getId();
-        ProjectMembership membership = membershipFinder.findOrThrow(reviewerId, projectId);
+        ProjectMembership membership = membershipFinder.findOrNull(reviewerId, projectId);
         projectPermissionChecker.checkCanReviewJoinSolicitation(membership);
 
         User reviewer = userReferenceProvider.provide(reviewerId);
