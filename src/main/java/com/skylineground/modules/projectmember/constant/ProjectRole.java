@@ -1,6 +1,5 @@
 package com.skylineground.modules.projectmember.constant;
 
-
 public enum ProjectRole {
     CONTRIBUTOR(1),
     ADMIN(2),
