@@ -37,7 +37,7 @@ public class ChangeProjectMemberRoleService {
                 .orElseThrow(() -> AppException.resourceNotFound("Project Member", memberId));
 
         UUID projectId = member.getProject().getId();
-        ProjectMembership ownerMembership = membershipFinder.findOrThrow(assignerId, projectId);
+        ProjectMembership ownerMembership = membershipFinder.findOrNull(assignerId, projectId);
         permissionChecker.checkCanChangeMemberRole(ownerMembership);
 
         ProjectRole role = newRole.toProjectRole();

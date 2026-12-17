@@ -72,17 +72,17 @@ class ChangeProjectMemberRoleServiceTest {
     }
 
     @Test
-    void shouldThrowWhenAssignerIsNotProjectMember() {
+    void shouldThrowForbiddenWhenAssignerIsNotProjectMember() {
         ProjectMember member = givenExistingMember();
-        AppException notFound = AppException.resourceNotFound("Project Member", assignerId);
-        when(membershipFinder.findOrThrow(assignerId, projectId)).thenThrow(notFound);
+        when(membershipFinder.findOrNull(assignerId, projectId)).thenReturn(null);
+
+        RuntimeException denied = new ForbiddenAccessException();
+        doThrow(denied).when(permissionChecker).checkCanChangeMemberRole(null);
 
         assertThatThrownBy(() -> service.execute(memberId, AssignableRole.ADMIN, assignerId))
-                .isInstanceOf(AppException.class)
-                .extracting("errorCode")
-                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+                .isSameAs(denied);
 
-        verifyNoInteractions(permissionChecker);
+        verify(permissionChecker).checkCanChangeMemberRole(null);
         verifyNothingChanged(member);
     }
 
@@ -166,7 +166,7 @@ class ChangeProjectMemberRoleServiceTest {
 
     private ProjectMembership givenAssignerMembership() {
         ProjectMembership membership = mock(ProjectMembership.class);
-        when(membershipFinder.findOrThrow(assignerId, projectId)).thenReturn(membership);
+        when(membershipFinder.findOrNull(assignerId, projectId)).thenReturn(membership);
         return membership;
     }
 
