@@ -3,10 +3,7 @@ package com.skylineground.modules.projectsolicitation.web;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationCreatedResponse;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
 import com.skylineground.modules.projectsolicitation.service.*;
-import com.skylineground.modules.projectsolicitation.web.doc.AcceptProjectSolicitationDoc;
-import com.skylineground.modules.projectsolicitation.web.doc.CancelProjectSolicitationDoc;
-import com.skylineground.modules.projectsolicitation.web.doc.CreateProjectSolicitationDoc;
-import com.skylineground.modules.projectsolicitation.web.doc.RejectProjectSolicitationDoc;
+import com.skylineground.modules.projectsolicitation.web.doc.*;
 import com.skylineground.shared.pagination.PageResponse;
 import com.skylineground.shared.security.SecurityContextService;
 import com.skylineground.shared.security.jwt.TokenPayload;
@@ -55,6 +52,7 @@ public class ProjectSolicitationController {
         return ResponseEntity.created(uri).body(response);
     }
 
+    @ListProjectSolicitationsDoc
     @GetMapping("/projects/{projectId}/solicitations")
     public PageResponse<ProjectSolicitationDetailsResponse> listProjectSolicitations(
             @PathVariable UUID projectId,

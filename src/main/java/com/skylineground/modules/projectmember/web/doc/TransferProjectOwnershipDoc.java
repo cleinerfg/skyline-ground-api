@@ -18,7 +18,7 @@ import java.lang.annotation.Target;
 )
 @ApiResponse(responseCode = "200", description = "Project ownership successfully transferred")
 @ApiResponse(responseCode = "403", description = "User is not authorized to transfer project ownership", content = @Content)
-@ApiResponse(responseCode = "404", description = "Project member or membership not found", content = @Content)
+@ApiResponse(responseCode = "404", description = "Project member not found", content = @Content)
 @ApiResponse(responseCode = "409", description = "Cannot transfer project ownership to yourself", content = @Content)
 public @interface TransferProjectOwnershipDoc {
 }
