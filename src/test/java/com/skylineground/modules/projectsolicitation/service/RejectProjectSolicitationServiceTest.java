@@ -107,7 +107,7 @@ class RejectProjectSolicitationServiceTest {
     }
 
     @Test
-    void shouldThrowWhenReviewerMembershipIsNotFound() {
+    void shouldThrowForbiddenWhenReviewerMembershipIsNotFound() {
         UUID solicitationId = UUID.randomUUID();
         UUID reviewerId = UUID.randomUUID();
         UUID projectId = UUID.randomUUID();
@@ -119,20 +119,21 @@ class RejectProjectSolicitationServiceTest {
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getProject()).thenReturn(project);
         when(project.getId()).thenReturn(projectId);
-        when(membershipFinder.findOrThrow(reviewerId, projectId))
-                .thenThrow(AppException.resourceNotFound(
-                        "Project Member", "User Id", reviewerId, "Project Id", projectId));
+        when(membershipFinder.findOrNull(reviewerId, projectId))
+                .thenReturn(null);
+
+        doThrow(new ForbiddenAccessException())
+                .when(projectPermissionChecker)
+                .checkCanReviewJoinSolicitation(null);
 
         assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
-                .isInstanceOf(AppException.class)
-                .extracting("errorCode")
-                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+                .isInstanceOf(ForbiddenAccessException.class);
 
         verify(solicitationValidator).checkStatusIsPending(solicitation);
-        verify(membershipFinder).findOrThrow(reviewerId, projectId);
+        verify(membershipFinder).findOrNull(reviewerId, projectId);
+        verify(projectPermissionChecker).checkCanReviewJoinSolicitation(null);
 
         verifyNoInteractions(
-                projectPermissionChecker,
                 userReferenceProvider,
                 mapper
         );
@@ -160,7 +161,7 @@ class RejectProjectSolicitationServiceTest {
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getProject()).thenReturn(project);
         when(project.getId()).thenReturn(projectId);
-        when(membershipFinder.findOrThrow(reviewerId, projectId))
+        when(membershipFinder.findOrNull(reviewerId, projectId))
                 .thenReturn(membership);
 
         doThrow(new ForbiddenAccessException())
@@ -171,7 +172,7 @@ class RejectProjectSolicitationServiceTest {
                 .isInstanceOf(ForbiddenAccessException.class);
 
         verify(solicitationValidator).checkStatusIsPending(solicitation);
-        verify(membershipFinder).findOrThrow(reviewerId, projectId);
+        verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker)
                 .checkCanReviewJoinSolicitation(membership);
 
@@ -204,7 +205,7 @@ class RejectProjectSolicitationServiceTest {
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getProject()).thenReturn(project);
         when(project.getId()).thenReturn(projectId);
-        when(membershipFinder.findOrThrow(reviewerId, projectId))
+        when(membershipFinder.findOrNull(reviewerId, projectId))
                 .thenReturn(membership);
         when(userReferenceProvider.provide(reviewerId)).thenReturn(reviewer);
         when(repository.save(solicitation)).thenReturn(savedSolicitation);
@@ -216,7 +217,7 @@ class RejectProjectSolicitationServiceTest {
         assertThat(result).isSameAs(response);
 
         verify(solicitationValidator).checkStatusIsPending(solicitation);
-        verify(membershipFinder).findOrThrow(reviewerId, projectId);
+        verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker)
                 .checkCanReviewJoinSolicitation(membership);
         verify(userReferenceProvider).provide(reviewerId);
