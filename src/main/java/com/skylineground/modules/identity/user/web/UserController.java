@@ -1,16 +1,19 @@
 package com.skylineground.modules.identity.user.web;
 
+import com.skylineground.modules.identity.user.dto.CreateUserRequest;
 import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.service.CreateUserService;
 import com.skylineground.modules.identity.user.service.GetUserService;
+import com.skylineground.modules.identity.user.web.doc.CreateUserDoc;
 import com.skylineground.modules.user.web.doc.GetUserDoc;
 import com.skylineground.shared.security.SecurityContextService;
 import com.skylineground.shared.security.jwt.TokenPayload;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Users", description = "User management operations")
 @RequiredArgsConstructor
@@ -18,8 +21,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/users")
 public class UserController {
 
+    private final CreateUserService createUserService;
     private final GetUserService getUserService;
     private final SecurityContextService securityContextService;
+
+    @CreateUserDoc
+    @PostMapping
+    public ResponseEntity<UserSummary> create(@Valid @RequestBody CreateUserRequest request) {
+        UserSummary response = createUserService.execute(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
 
     @GetUserDoc
     @GetMapping("/me")

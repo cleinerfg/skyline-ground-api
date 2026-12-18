@@ -4,14 +4,9 @@ import com.skylineground.modules.identity.auth.dto.LoginRequest;
 import com.skylineground.modules.identity.auth.dto.LoginResponse;
 import com.skylineground.modules.identity.auth.service.LoginService;
 import com.skylineground.modules.identity.auth.web.doc.LoginUserDoc;
-import com.skylineground.modules.identity.auth.web.doc.RegisterUserDoc;
-import com.skylineground.modules.identity.user.dto.CreateUserRequest;
-import com.skylineground.modules.identity.user.dto.UserSummary;
-import com.skylineground.modules.identity.user.service.CreateUserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,15 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/auth")
 public class AuthController {
 
-    private final CreateUserService createUserService;
     private final LoginService loginService;
-
-    @RegisterUserDoc
-    @PostMapping("/register")
-    public ResponseEntity<UserSummary> register(@Valid @RequestBody CreateUserRequest request) {
-        UserSummary response = createUserService.execute(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
 
     @LoginUserDoc
     @PostMapping("/login")
