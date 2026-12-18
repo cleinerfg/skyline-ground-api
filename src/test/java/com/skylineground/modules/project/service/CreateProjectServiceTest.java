@@ -78,7 +78,7 @@ class CreateProjectServiceTest {
         when(userReferenceProvider.provide(creatorId)).thenReturn(creatorMock);
         when(mapper.toEntity(id, request, creatorMock)).thenReturn(project);
         when(projectRepository.save(project)).thenReturn(savedProject);
-        when(userRepository.findSummaryById(creatorId)).thenReturn(creatorSummaryMock);
+        when(userRepository.findSummaryById(creatorId)).thenReturn(Optional.of(creatorSummaryMock));
         when(mapper.toResponse(savedProject, creatorSummaryMock)).thenReturn(expectedResponse);
 
         ProjectResponse response = createProjectService.execute(creatorId, request);

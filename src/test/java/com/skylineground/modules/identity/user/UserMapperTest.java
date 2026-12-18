@@ -1,8 +1,7 @@
 package com.skylineground.modules.identity.user;
 
-import com.skylineground.modules.identity.user.constant.SystemRole;
 import com.skylineground.modules.identity.user.dto.CreateUserRequest;
-import com.skylineground.modules.identity.user.dto.UserResponse;
+import com.skylineground.modules.identity.user.dto.UserSummary;
 import com.skylineground.modules.identity.user.persistence.User;
 import org.junit.jupiter.api.Test;
 
@@ -35,22 +34,18 @@ class UserMapperTest {
     }
 
     @Test
-    void shouldMapEntityToResponse() {
+    void shouldMapEntityToSummary() {
         User entity = mock(User.class);
-
         UUID id = UUID.randomUUID();
-        SystemRole systemRole = SystemRole.MEMBER;
 
         when(entity.getId()).thenReturn(id);
         when(entity.getName()).thenReturn("Jeremy Gilbert");
         when(entity.getEmail()).thenReturn("jeremy@example.com");
-        when(entity.getSystemRole()).thenReturn(systemRole);
 
-        UserResponse result = mapper.toResponse(entity);
+        UserSummary result = mapper.toSummary(entity);
 
         assertThat(result.id()).isEqualTo(id);
         assertThat(result.name()).isEqualTo("Jeremy Gilbert");
         assertThat(result.email()).isEqualTo("jeremy@example.com");
-        assertThat(result.systemRole()).isEqualTo(systemRole);
     }
 }

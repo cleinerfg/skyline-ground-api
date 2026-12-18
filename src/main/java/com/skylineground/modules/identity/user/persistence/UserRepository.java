@@ -22,5 +22,5 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             FROM User u
             WHERE u.id = :id
             """)
-    UserSummary findSummaryById(@Param("id") UUID id);
+    Optional<UserSummary> findSummaryById(@Param("id") UUID id);
 }

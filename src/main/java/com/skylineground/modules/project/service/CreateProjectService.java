@@ -55,7 +55,8 @@ public class CreateProjectService {
         addProjectOwnerService.execute(savedProject, creator);
 
         UserSummary creatorSummary = userRepository
-                .findSummaryById(creatorId);
+                .findSummaryById(creatorId)
+                .orElseThrow(() -> AppException.resourceNotFound("User", creatorId));
 
         return mapper.toResponse(
                 savedProject,
