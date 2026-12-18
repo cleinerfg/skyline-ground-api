@@ -6,7 +6,7 @@ import com.skylineground.modules.identity.auth.service.LoginService;
 import com.skylineground.modules.identity.auth.web.doc.LoginUserDoc;
 import com.skylineground.modules.identity.auth.web.doc.RegisterUserDoc;
 import com.skylineground.modules.identity.user.dto.CreateUserRequest;
-import com.skylineground.modules.identity.user.dto.UserResponse;
+import com.skylineground.modules.identity.user.dto.UserSummary;
 import com.skylineground.modules.identity.user.service.CreateUserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -29,8 +29,8 @@ public class AuthController {
 
     @RegisterUserDoc
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody CreateUserRequest request) {
-        UserResponse response = createUserService.execute(request);
+    public ResponseEntity<UserSummary> register(@Valid @RequestBody CreateUserRequest request) {
+        UserSummary response = createUserService.execute(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

@@ -2,7 +2,7 @@ package com.skylineground.modules.identity.user.service;
 
 import com.skylineground.modules.identity.user.UserMapper;
 import com.skylineground.modules.identity.user.dto.CreateUserRequest;
-import com.skylineground.modules.identity.user.dto.UserResponse;
+import com.skylineground.modules.identity.user.dto.UserSummary;
 import com.skylineground.modules.identity.user.exception.InvalidPasswordException;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserRepository;
@@ -54,16 +54,16 @@ class CreateUserServiceTest {
         user.setPassword(rawPassword);
 
         User savedUser = new User();
-        UserResponse expectedResponse = mock(UserResponse.class);
+        UserSummary expectedResponse = mock(UserSummary.class);
 
         when(repository.existsByEmail(request.email())).thenReturn(false);
         when(uuidGenerator.generate()).thenReturn(id);
         when(mapper.toEntity(id, request)).thenReturn(user);
         when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);
         when(repository.save(user)).thenReturn(savedUser);
-        when(mapper.toResponse(savedUser)).thenReturn(expectedResponse);
+        when(mapper.toSummary(savedUser)).thenReturn(expectedResponse);
 
-        UserResponse response = createUserService.execute(request);
+        UserSummary response = createUserService.execute(request);
 
         assertThat(response)
                 .isNotNull()
@@ -76,7 +76,7 @@ class CreateUserServiceTest {
         verify(mapper).toEntity(id, request);
         verify(passwordEncoder).encode(rawPassword);
         verify(repository).save(user);
-        verify(mapper).toResponse(savedUser);
+        verify(mapper).toSummary(savedUser);
     }
 
     @Test
