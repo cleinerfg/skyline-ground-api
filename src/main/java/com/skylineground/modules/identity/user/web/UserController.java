@@ -2,12 +2,15 @@ package com.skylineground.modules.identity.user.web;
 
 import com.skylineground.modules.identity.user.dto.CreateUserRequest;
 import com.skylineground.modules.identity.user.dto.UpdateEmailRequest;
+import com.skylineground.modules.identity.user.dto.UpdatePasswordRequest;
 import com.skylineground.modules.identity.user.dto.UserSummary;
 import com.skylineground.modules.identity.user.service.CreateUserService;
 import com.skylineground.modules.identity.user.service.GetUserService;
 import com.skylineground.modules.identity.user.service.UpdateUserEmailService;
+import com.skylineground.modules.identity.user.service.UpdateUserPasswordService;
 import com.skylineground.modules.identity.user.web.doc.CreateUserDoc;
 import com.skylineground.modules.identity.user.web.doc.GetUserDoc;
+import com.skylineground.modules.identity.user.web.doc.UpdateUserPasswordDoc;
 import com.skylineground.shared.security.SecurityContextService;
 import com.skylineground.shared.security.jwt.TokenPayload;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,6 +29,7 @@ public class UserController {
     private final CreateUserService createUserService;
     private final GetUserService getUserService;
     private final UpdateUserEmailService updateEmailService;
+    private final UpdateUserPasswordService updatePasswordService;
     private final SecurityContextService securityContextService;
 
     @CreateUserDoc
@@ -48,5 +52,21 @@ public class UserController {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
         UserSummary response = updateEmailService.execute(payload.id(), request.email());
         return ResponseEntity.ok(response);
+    }
+
+    @UpdateUserPasswordDoc
+    @PatchMapping("/me/password")
+    public ResponseEntity<Void> updatePassword(
+            @Valid @RequestBody UpdatePasswordRequest request
+    ) {
+        TokenPayload payload = securityContextService.getAuthenticatedPayload();
+
+        updatePasswordService.execute(
+                payload.id(),
+                request.currentPassword(),
+                request.newPassword()
+        );
+
+        return ResponseEntity.noContent().build();
     }
 }
