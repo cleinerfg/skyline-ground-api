@@ -1,4 +1,3 @@
-
 package com.skylineground.modules.identity.user.service;
 
 import com.skylineground.modules.identity.user.UserMapper;
