@@ -1,4 +1,4 @@
-package com.skylineground.modules.user.web.doc;
+package com.skylineground.modules.identity.user.web.doc;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;

@@ -5,7 +5,7 @@ import com.skylineground.modules.identity.user.dto.UserSummary;
 import com.skylineground.modules.identity.user.service.CreateUserService;
 import com.skylineground.modules.identity.user.service.GetUserService;
 import com.skylineground.modules.identity.user.web.doc.CreateUserDoc;
-import com.skylineground.modules.user.web.doc.GetUserDoc;
+import com.skylineground.modules.identity.user.web.doc.GetUserDoc;
 import com.skylineground.shared.security.SecurityContextService;
 import com.skylineground.shared.security.jwt.TokenPayload;
 import io.swagger.v3.oas.annotations.tags.Tag;
