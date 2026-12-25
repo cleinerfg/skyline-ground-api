@@ -1,6 +1,6 @@
 package com.skylineground.modules.identity.user.service;
 
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.UserRepository;
 import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.exception.ErrorCode;
@@ -30,10 +30,10 @@ class GetUserServiceTest {
     @Test
     void shouldReturnUserSummaryWhenUserExists() {
         UUID id = UUID.randomUUID();
-        UserSummary expected = mock(UserSummary.class);
+        UserResponse expected = mock(UserResponse.class);
         when(repository.findSummaryById(id)).thenReturn(Optional.of(expected));
 
-        UserSummary result = service.execute(id);
+        UserResponse result = service.execute(id);
 
         assertThat(result).isEqualTo(expected);
     }

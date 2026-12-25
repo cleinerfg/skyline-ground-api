@@ -1,6 +1,6 @@
 package com.skylineground.modules.project.dto;
 
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.project.constant.ProjectStatus;
 import lombok.Builder;
 
@@ -16,6 +16,6 @@ public record ProjectResponse(
         LocalDate startDate,
         LocalDate expectedEndDate,
         LocalDate endDate,
-        UserSummary creator
+        UserResponse creator
 ) {
 }

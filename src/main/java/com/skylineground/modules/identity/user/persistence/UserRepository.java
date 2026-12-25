@@ -1,7 +1,7 @@
 package com.skylineground.modules.identity.user.persistence;
 
 import com.skylineground.modules.identity.user.constant.SystemRole;
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,9 +18,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsBySystemRole(SystemRole role);
 
     @Query("""
-            SELECT u.id, u.name, u.email
+            SELECT u.id, u.name, u.email, u.createdAt
             FROM User u
             WHERE u.id = :id
             """)
-    Optional<UserSummary> findSummaryById(@Param("id") UUID id);
+    Optional<UserResponse> findSummaryById(@Param("id") UUID id);
 }

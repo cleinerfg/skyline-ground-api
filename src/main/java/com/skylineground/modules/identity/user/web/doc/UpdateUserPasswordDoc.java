@@ -12,12 +12,11 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Operation(
         summary = "Update current user password",
-        description = "Updates the authenticated user's password after validating the current password."
+        description = "Updates the password of the currently authenticated user after validating the current password."
 )
 @ApiResponse(responseCode = "204", description = "Password updated successfully")
 @ApiResponse(responseCode = "400", description = "Invalid request data")
-@ApiResponse(responseCode = "401", description = "Invalid current password or unauthenticated request")
-@ApiResponse(responseCode = "404", description = "User not found")
+@ApiResponse(responseCode = "401", description = "Invalid current password or authentication required")
 @ApiResponse(responseCode = "409", description = "New password is the same as the current password")
 public @interface UpdateUserPasswordDoc {
 }

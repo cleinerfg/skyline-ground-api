@@ -2,7 +2,7 @@ package com.skylineground.modules.identity.user.service;
 
 import com.skylineground.modules.identity.user.UserMapper;
 import com.skylineground.modules.identity.user.dto.CreateUserRequest;
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.exception.EmailAlreadyExistsException;
 import com.skylineground.modules.identity.user.exception.InvalidPasswordException;
 import com.skylineground.modules.identity.user.persistence.User;
@@ -52,20 +52,21 @@ class CreateUserServiceTest {
         CreateUserRequest request = createUserRequest();
 
         User user = new User();
+        user.setName(request.name());
         user.setEmail(request.email());
         user.setPassword(rawPassword);
 
         User savedUser = new User();
-        UserSummary expectedResponse = mock(UserSummary.class);
+        UserResponse expectedResponse = mock(UserResponse.class);
 
         when(repository.existsByEmail(request.email())).thenReturn(false);
         when(uuidGenerator.generate()).thenReturn(id);
         when(mapper.toEntity(id, request)).thenReturn(user);
         when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);
         when(repository.save(user)).thenReturn(savedUser);
-        when(mapper.toSummary(savedUser)).thenReturn(expectedResponse);
+        when(mapper.toResponse(savedUser)).thenReturn(expectedResponse);
 
-        UserSummary response = createUserService.execute(request);
+        UserResponse response = createUserService.execute(request);
 
         assertThat(response)
                 .isNotNull()
@@ -73,13 +74,48 @@ class CreateUserServiceTest {
 
         assertThat(user.getPassword()).isEqualTo(encodedPassword);
         assertThat(user.getEmail()).isEqualTo(request.email());
+        assertThat(user.getName()).isEqualTo(request.name());
 
         verify(repository).existsByEmail(request.email());
         verify(uuidGenerator).generate();
         verify(mapper).toEntity(id, request);
         verify(passwordEncoder).encode(rawPassword);
         verify(repository).save(user);
-        verify(mapper).toSummary(savedUser);
+        verify(mapper).toResponse(savedUser);
+    }
+
+    @Test
+    void shouldNormalizeNameBeforeSaving() {
+        UUID id = UUID.randomUUID();
+
+        CreateUserRequest request = CreateUserRequest.builder()
+                .name("  jeremy   GILbert  ")
+                .email("jeremy@example.com")
+                .password(VALID_PASSWORD)
+                .build();
+
+        User user = new User();
+        user.setName(request.name());
+        user.setEmail(request.email());
+        user.setPassword(VALID_PASSWORD);
+
+        User savedUser = new User();
+        UserResponse expectedResponse = mock(UserResponse.class);
+
+        when(repository.existsByEmail(request.email())).thenReturn(false);
+        when(uuidGenerator.generate()).thenReturn(id);
+        when(mapper.toEntity(id, request)).thenReturn(user);
+        when(passwordEncoder.encode(VALID_PASSWORD)).thenReturn("encodedPassword");
+        when(repository.save(user)).thenReturn(savedUser);
+        when(mapper.toResponse(savedUser)).thenReturn(expectedResponse);
+
+        UserResponse response = createUserService.execute(request);
+
+        assertThat(response).isEqualTo(expectedResponse);
+        assertThat(user.getName()).isEqualTo("Jeremy Gilbert");
+
+        verify(repository).save(user);
+        verify(mapper).toResponse(savedUser);
     }
 
     @Test
@@ -95,20 +131,21 @@ class CreateUserServiceTest {
                 .build();
 
         User user = new User();
+        user.setName(request.name());
         user.setEmail(email);
         user.setPassword(VALID_PASSWORD);
 
         User savedUser = new User();
-        UserSummary expectedResponse = mock(UserSummary.class);
+        UserResponse expectedResponse = mock(UserResponse.class);
 
         when(repository.existsByEmail(normalizedEmail)).thenReturn(false);
         when(uuidGenerator.generate()).thenReturn(id);
         when(mapper.toEntity(id, request)).thenReturn(user);
         when(passwordEncoder.encode(VALID_PASSWORD)).thenReturn("encodedPassword");
         when(repository.save(user)).thenReturn(savedUser);
-        when(mapper.toSummary(savedUser)).thenReturn(expectedResponse);
+        when(mapper.toResponse(savedUser)).thenReturn(expectedResponse);
 
-        UserSummary response = createUserService.execute(request);
+        UserResponse response = createUserService.execute(request);
 
         assertThat(response).isEqualTo(expectedResponse);
         assertThat(user.getEmail()).isEqualTo(normalizedEmail);

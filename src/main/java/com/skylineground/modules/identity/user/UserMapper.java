@@ -1,7 +1,7 @@
 package com.skylineground.modules.identity.user;
 
 import com.skylineground.modules.identity.user.dto.CreateUserRequest;
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
 import org.springframework.stereotype.Component;
 
@@ -18,8 +18,8 @@ public class UserMapper {
                 .build();
     }
 
-    public UserSummary toSummary(User entity) {
-        return UserSummary.builder()
+    public UserResponse toResponse(User entity) {
+        return UserResponse.builder()
                 .id(entity.getId())
                 .name(entity.getName())
                 .email(entity.getEmail())

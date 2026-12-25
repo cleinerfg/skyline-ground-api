@@ -1,6 +1,6 @@
 package com.skylineground.modules.project;
 
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.constant.ProjectStatus;
 import com.skylineground.modules.project.dto.CreateProjectRequest;
@@ -50,7 +50,7 @@ class ProjectMapperTest {
     @Test
     void shouldMapEntityToResponse() {
         Project entity = mock(Project.class);
-        UserSummary creatorSummary = mock(UserSummary.class);
+        UserResponse creatorSummary = mock(UserResponse.class);
 
         UUID id = UUID.randomUUID();
         ProjectStatus status = ProjectStatus.COMPLETED;

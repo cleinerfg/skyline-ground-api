@@ -1,7 +1,7 @@
 package com.skylineground.modules.identity.user.service;
 
 import com.skylineground.modules.identity.user.UserMapper;
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.exception.EmailAlreadyExistsException;
 import com.skylineground.modules.identity.user.exception.SameEmailException;
 import com.skylineground.modules.identity.user.persistence.User;
@@ -22,7 +22,7 @@ public class UpdateUserEmailService {
     private final UserMapper mapper;
 
     @Transactional
-    public UserSummary execute(UUID userId, String email) {
+    public UserResponse execute(UUID userId, String email) {
         String normalizedEmail = email.toLowerCase(Locale.ROOT);
 
         User user = repository.findById(userId)
@@ -38,6 +38,6 @@ public class UpdateUserEmailService {
 
         user.setEmail(normalizedEmail);
 
-        return mapper.toSummary(repository.save(user));
+        return mapper.toResponse(repository.save(user));
     }
 }

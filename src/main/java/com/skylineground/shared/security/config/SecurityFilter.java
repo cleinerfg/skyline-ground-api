@@ -23,7 +23,7 @@ import java.util.List;
 public class SecurityFilter extends OncePerRequestFilter {
 
     /**
-     * Carries the token validation failure to the AuthenticationEntryPoint.
+     * Carries the accessToken validation failure to the AuthenticationEntryPoint.
      */
     public static final String AUTH_EXCEPTION_ATTRIBUTE = "SKYLINE_SECURITY_AUTH_EXCEPTION";
 
