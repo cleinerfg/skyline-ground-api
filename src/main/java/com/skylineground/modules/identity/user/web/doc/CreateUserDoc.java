@@ -1,7 +1,6 @@
 package com.skylineground.modules.identity.user.web.doc;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
 import java.lang.annotation.ElementType;
@@ -16,7 +15,7 @@ import java.lang.annotation.Target;
         description = "Creates a new user account in the system and returns user details."
 )
 @ApiResponse(responseCode = "201", description = "User successfully registered")
-@ApiResponse(responseCode = "400", description = "Invalid request payload or validation failed", content = @Content)
-@ApiResponse(responseCode = "409", description = "Email already registered", content = @Content)
+@ApiResponse(responseCode = "400", description = "Invalid request payload or validation failed")
+@ApiResponse(responseCode = "409", description = "Email already registered")
 public @interface CreateUserDoc {
 }

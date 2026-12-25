@@ -9,7 +9,8 @@ import com.skylineground.modules.identity.user.service.GetUserService;
 import com.skylineground.modules.identity.user.service.UpdateUserEmailService;
 import com.skylineground.modules.identity.user.service.UpdateUserPasswordService;
 import com.skylineground.modules.identity.user.web.doc.CreateUserDoc;
-import com.skylineground.modules.identity.user.web.doc.GetUserDoc;
+import com.skylineground.modules.identity.user.web.doc.GetCurrentUserDoc;
+import com.skylineground.modules.identity.user.web.doc.UpdateUserEmailDoc;
 import com.skylineground.modules.identity.user.web.doc.UpdateUserPasswordDoc;
 import com.skylineground.shared.security.SecurityContextService;
 import com.skylineground.shared.security.jwt.TokenPayload;
@@ -39,7 +40,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @GetUserDoc
+    @GetCurrentUserDoc
     @GetMapping("/me")
     public ResponseEntity<UserResponse> getCurrentUser() {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
@@ -47,6 +48,7 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
+    @UpdateUserEmailDoc
     @PatchMapping("/me/email")
     public ResponseEntity<UserResponse> updateEmail(@Valid @RequestBody UpdateEmailRequest request) {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
