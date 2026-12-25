@@ -39,7 +39,7 @@ class LoginServiceTest {
         String email = "jeremy@example.com";
         String password = "SecurePassword35!";
         String encodedPassword = "encoded-password";
-        String expectedToken = "jwt-token";
+        String expectedToken = "jwt-accessToken";
 
         LoginRequest request = new LoginRequest(email, password);
 
@@ -54,7 +54,7 @@ class LoginServiceTest {
 
         assertThat(response)
                 .isNotNull()
-                .extracting(LoginResponse::token)
+                .extracting(LoginResponse::accessToken)
                 .isEqualTo(expectedToken);
 
         verify(userRepository).findByEmail(email);

@@ -1,7 +1,7 @@
 package com.skylineground.modules.identity.auth.dto;
 
 public record LoginResponse(
-        String token,
+        String accessToken,
         String tokenType
 ) {
     public LoginResponse(String token) {
