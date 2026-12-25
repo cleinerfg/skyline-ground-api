@@ -30,6 +30,8 @@ app:
       secret: ${JWT_SECRET}
       issuer: ${JWT_ISSUER}
       expiration: ${JWT_EXPIRATION}
+    cors:
+      allowed: ${CORS_ALLOWED}
   admin:
     name: ${ADMIN_NAME}
     email: ${ADMIN_EMAIL}
