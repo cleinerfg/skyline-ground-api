@@ -1,6 +1,9 @@
 spring:
   application:
     name: skyline-ground
+  mvc:
+    servlet:
+      path: /api
 
   datasource:
     url: ${DB_POSTGRES_URL}
