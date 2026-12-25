@@ -1,7 +1,7 @@
 package com.skylineground.modules.identity.user;
 
 import com.skylineground.modules.identity.user.dto.CreateUserRequest;
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +34,7 @@ class UserMapperTest {
     }
 
     @Test
-    void shouldMapEntityToSummary() {
+    void shouldMapEntityToResponse() {
         User entity = mock(User.class);
         UUID id = UUID.randomUUID();
 
@@ -42,7 +42,7 @@ class UserMapperTest {
         when(entity.getName()).thenReturn("Jeremy Gilbert");
         when(entity.getEmail()).thenReturn("jeremy@example.com");
 
-        UserSummary result = mapper.toSummary(entity);
+        UserResponse result = mapper.toResponse(entity);
 
         assertThat(result.id()).isEqualTo(id);
         assertThat(result.name()).isEqualTo("Jeremy Gilbert");

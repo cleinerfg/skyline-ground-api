@@ -1,7 +1,7 @@
 package com.skylineground.modules.identity.user.service;
 
 import com.skylineground.modules.identity.user.UserMapper;
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.exception.EmailAlreadyExistsException;
 import com.skylineground.modules.identity.user.exception.SameEmailException;
 import com.skylineground.modules.identity.user.persistence.User;
@@ -40,14 +40,14 @@ class UpdateUserEmailServiceTest {
         String newEmail = "jeremy123@example.com";
 
         User user = createUser(currentEmail);
-        UserSummary expectedResponse = mock(UserSummary.class);
+        UserResponse expectedResponse = mock(UserResponse.class);
 
         when(repository.findById(userId)).thenReturn(Optional.of(user));
         when(repository.existsByEmail(newEmail)).thenReturn(false);
         when(repository.save(user)).thenReturn(user);
-        when(mapper.toSummary(user)).thenReturn(expectedResponse);
+        when(mapper.toResponse(user)).thenReturn(expectedResponse);
 
-        UserSummary response = updateUserEmailService.execute(userId, newEmail);
+        UserResponse response = updateUserEmailService.execute(userId, newEmail);
 
         assertThat(response).isEqualTo(expectedResponse);
         assertThat(user.getEmail()).isEqualTo(newEmail);
@@ -55,7 +55,7 @@ class UpdateUserEmailServiceTest {
         verify(repository).findById(userId);
         verify(repository).existsByEmail(newEmail);
         verify(repository).save(user);
-        verify(mapper).toSummary(user);
+        verify(mapper).toResponse(user);
     }
 
     @Test
@@ -66,14 +66,14 @@ class UpdateUserEmailServiceTest {
         String normalizedEmail = "jeremy123@example.com";
 
         User user = createUser(currentEmail);
-        UserSummary expectedResponse = mock(UserSummary.class);
+        UserResponse expectedResponse = mock(UserResponse.class);
 
         when(repository.findById(userId)).thenReturn(Optional.of(user));
         when(repository.existsByEmail(normalizedEmail)).thenReturn(false);
         when(repository.save(user)).thenReturn(user);
-        when(mapper.toSummary(user)).thenReturn(expectedResponse);
+        when(mapper.toResponse(user)).thenReturn(expectedResponse);
 
-        UserSummary response = updateUserEmailService.execute(userId, email);
+        UserResponse response = updateUserEmailService.execute(userId, email);
 
         assertThat(response).isEqualTo(expectedResponse);
         assertThat(user.getEmail()).isEqualTo(normalizedEmail);
@@ -81,7 +81,7 @@ class UpdateUserEmailServiceTest {
         verify(repository).findById(userId);
         verify(repository).existsByEmail(normalizedEmail);
         verify(repository).save(user);
-        verify(mapper).toSummary(user);
+        verify(mapper).toResponse(user);
     }
 
     @Test

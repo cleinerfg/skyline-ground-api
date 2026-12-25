@@ -1,6 +1,6 @@
 package com.skylineground.modules.project.service;
 
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.identity.user.persistence.UserRepository;
@@ -54,7 +54,7 @@ public class CreateProjectService {
 
         addProjectOwnerService.execute(savedProject, creator);
 
-        UserSummary creatorSummary = userRepository
+        UserResponse creatorSummary = userRepository
                 .findSummaryById(creatorId)
                 .orElseThrow(() -> AppException.resourceNotFound("User", creatorId));
 

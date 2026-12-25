@@ -2,7 +2,7 @@ package com.skylineground.modules.identity.user.service;
 
 import com.skylineground.modules.identity.user.UserMapper;
 import com.skylineground.modules.identity.user.dto.CreateUserRequest;
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.exception.EmailAlreadyExistsException;
 import com.skylineground.modules.identity.user.exception.InvalidPasswordException;
 import com.skylineground.modules.identity.user.persistence.User;
@@ -56,7 +56,7 @@ class CreateUserServiceTest {
         user.setPassword(rawPassword);
 
         User savedUser = new User();
-        UserSummary expectedResponse = mock(UserSummary.class);
+        UserResponse expectedResponse = mock(UserResponse.class);
 
         when(repository.existsByEmail(request.email())).thenReturn(false);
         when(uuidGenerator.generate()).thenReturn(id);
@@ -65,7 +65,7 @@ class CreateUserServiceTest {
         when(repository.save(user)).thenReturn(savedUser);
         when(mapper.toSummary(savedUser)).thenReturn(expectedResponse);
 
-        UserSummary response = createUserService.execute(request);
+        UserResponse response = createUserService.execute(request);
 
         assertThat(response)
                 .isNotNull()
@@ -99,7 +99,7 @@ class CreateUserServiceTest {
         user.setPassword(VALID_PASSWORD);
 
         User savedUser = new User();
-        UserSummary expectedResponse = mock(UserSummary.class);
+        UserResponse expectedResponse = mock(UserResponse.class);
 
         when(repository.existsByEmail(normalizedEmail)).thenReturn(false);
         when(uuidGenerator.generate()).thenReturn(id);
@@ -108,7 +108,7 @@ class CreateUserServiceTest {
         when(repository.save(user)).thenReturn(savedUser);
         when(mapper.toSummary(savedUser)).thenReturn(expectedResponse);
 
-        UserSummary response = createUserService.execute(request);
+        UserResponse response = createUserService.execute(request);
 
         assertThat(response).isEqualTo(expectedResponse);
         assertThat(user.getEmail()).isEqualTo(normalizedEmail);

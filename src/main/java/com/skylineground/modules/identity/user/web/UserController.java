@@ -3,7 +3,7 @@ package com.skylineground.modules.identity.user.web;
 import com.skylineground.modules.identity.user.dto.CreateUserRequest;
 import com.skylineground.modules.identity.user.dto.UpdateEmailRequest;
 import com.skylineground.modules.identity.user.dto.UpdatePasswordRequest;
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.service.CreateUserService;
 import com.skylineground.modules.identity.user.service.GetUserService;
 import com.skylineground.modules.identity.user.service.UpdateUserEmailService;
@@ -34,23 +34,23 @@ public class UserController {
 
     @CreateUserDoc
     @PostMapping
-    public ResponseEntity<UserSummary> create(@Valid @RequestBody CreateUserRequest request) {
-        UserSummary response = createUserService.execute(request);
+    public ResponseEntity<UserResponse> create(@Valid @RequestBody CreateUserRequest request) {
+        UserResponse response = createUserService.execute(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetUserDoc
     @GetMapping("/me")
-    public ResponseEntity<UserSummary> getCurrentUser() {
+    public ResponseEntity<UserResponse> getCurrentUser() {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
-        UserSummary response = getUserService.execute(payload.id());
+        UserResponse response = getUserService.execute(payload.id());
         return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/me/email")
-    public ResponseEntity<UserSummary> updateEmail(@Valid @RequestBody UpdateEmailRequest request) {
+    public ResponseEntity<UserResponse> updateEmail(@Valid @RequestBody UpdateEmailRequest request) {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
-        UserSummary response = updateEmailService.execute(payload.id(), request.email());
+        UserResponse response = updateEmailService.execute(payload.id(), request.email());
         return ResponseEntity.ok(response);
     }
 

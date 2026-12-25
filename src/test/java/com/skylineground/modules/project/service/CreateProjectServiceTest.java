@@ -1,6 +1,6 @@
 package com.skylineground.modules.project.service;
 
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.identity.user.persistence.UserRepository;
@@ -65,7 +65,7 @@ class CreateProjectServiceTest {
         User creatorMock = mock(User.class);
         Project project = new Project();
         Project savedProject = new Project();
-        UserSummary creatorSummaryMock = mock(UserSummary.class);
+        UserResponse creatorSummaryMock = mock(UserResponse.class);
         ProjectResponse expectedResponse = mock(ProjectResponse.class);
 
         when(projectRepository.findDuplicate(

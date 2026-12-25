@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Builder
-public record UserSummary(
+public record UserResponse(
         UUID id,
         String name,
         String email,

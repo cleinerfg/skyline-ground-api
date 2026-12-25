@@ -1,6 +1,6 @@
 package com.skylineground.modules.project;
 
-import com.skylineground.modules.identity.user.dto.UserSummary;
+import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.dto.CreateProjectRequest;
 import com.skylineground.modules.project.dto.ProjectResponse;
@@ -23,7 +23,7 @@ public class ProjectMapper {
                 .build();
     }
 
-    public ProjectResponse toResponse(Project entity, UserSummary creatorSummary) {
+    public ProjectResponse toResponse(Project entity, UserResponse creatorSummary) {
         return ProjectResponse.builder()
                 .id(entity.getId())
                 .name(entity.getName())
