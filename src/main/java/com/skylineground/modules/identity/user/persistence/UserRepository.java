@@ -18,7 +18,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsBySystemRole(SystemRole role);
 
     @Query("""
-            SELECT u.id, u.name, u.email
+            SELECT u.id, u.name, u.email, u.createdAt
             FROM User u
             WHERE u.id = :id
             """)
