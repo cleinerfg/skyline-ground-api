@@ -31,7 +31,7 @@ public class SecurityAuthenticationEntryPoint implements AuthenticationEntryPoin
     ) {
         Object stored = request.getAttribute(SecurityFilter.AUTH_EXCEPTION_ATTRIBUTE);
 
-        // Stored exception = token sent but invalid; none = no token sent.
+        // Stored exception = accessToken sent but invalid; none = no accessToken sent.
         TokenException exception = (stored instanceof TokenException tokenException)
                 ? tokenException
                 : TokenException.required();

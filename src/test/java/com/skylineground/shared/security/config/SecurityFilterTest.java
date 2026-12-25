@@ -56,7 +56,7 @@ class SecurityFilterTest {
     @Test
     void shouldContinueFilterChainWhenAuthorizationHeaderDoesNotUseBearerScheme() throws ServletException, IOException {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.addHeader("Authorization", "Basic some-token");
+        request.addHeader("Authorization", "Basic some-accessToken");
 
         MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -70,7 +70,7 @@ class SecurityFilterTest {
 
     @Test
     void shouldSetAuthenticationWhenTokenIsValid() throws ServletException, IOException {
-        String token = "valid-token";
+        String token = "valid-accessToken";
 
         TokenPayload tokenPayload = TokenPayload.builder()
                 .id(UUID.randomUUID())
@@ -105,7 +105,7 @@ class SecurityFilterTest {
 
     @Test
     void shouldClearSecurityContextAndStoreExceptionWhenTokenIsInvalid() throws ServletException, IOException {
-        String token = "invalid-token";
+        String token = "invalid-accessToken";
         TokenException exception = mock(TokenException.class);
 
         MockHttpServletRequest request = new MockHttpServletRequest();
@@ -132,7 +132,7 @@ class SecurityFilterTest {
 
     @Test
     void shouldExtractTokenFromBearerAuthorizationHeader() throws ServletException, IOException {
-        String token = "valid-token";
+        String token = "valid-accessToken";
 
         TokenPayload tokenPayload = TokenPayload.builder()
                 .id(UUID.randomUUID())

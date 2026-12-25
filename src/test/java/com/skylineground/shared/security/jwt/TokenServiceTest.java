@@ -107,7 +107,7 @@ class TokenServiceTest {
     @Test
     void shouldThrowInvalidTokenExceptionWhenTokenIsMalformed() {
         assertTokenException(
-                () -> service.validate("invalid.token.value"),
+                () -> service.validate("invalid.accessToken.value"),
                 ErrorCode.TOKEN_INVALID
         );
     }
