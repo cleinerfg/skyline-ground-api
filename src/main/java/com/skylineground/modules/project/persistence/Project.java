@@ -2,6 +2,7 @@ package com.skylineground.modules.project.persistence;
 
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.exception.InvalidProjectBudgetException;
+import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.persistence.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -71,6 +72,8 @@ public class Project extends BaseEntity {
             User creator
     ) {
         super(id);
+        validateBudget(budget);
+        validateDates(startDate, expectedEndDate);
         this.name = name;
         this.description = description;
         this.budget = budget;
@@ -95,6 +98,15 @@ public class Project extends BaseEntity {
     private void validateBudget(BigDecimal budget) {
         if (budget == null || budget.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidProjectBudgetException(budget);
+        }
+    }
+
+    private static void validateDates(LocalDate startDate, LocalDate expectedEndDate) {
+        if (startDate != null && expectedEndDate != null && startDate.isAfter(expectedEndDate)) {
+            throw AppException.invalidPeriod(
+                    startDate.toString(),
+                    expectedEndDate.toString()
+            );
         }
     }
 }

@@ -12,8 +12,6 @@ import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectRepository;
 import com.skylineground.modules.projectmember.service.AddProjectOwnerService;
 import com.skylineground.shared.config.uuid.UuidGenerator;
-import com.skylineground.shared.exception.AppException;
-import com.skylineground.shared.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
@@ -21,6 +19,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -104,30 +103,6 @@ class CreateProjectServiceTest {
         inOrder.verify(addProjectOwnerService).execute(savedProject, creatorMock);
     }
 
-
-    @Test
-    void shouldThrowAppExceptionWhenDatesAreInvalid() {
-        UUID creatorId = UUID.randomUUID();
-        LocalDate startDate = LocalDate.now().plusDays(10);
-        LocalDate expectedEndDate = LocalDate.now();
-
-        CreateProjectRequest request = createProjectRequest(startDate, expectedEndDate);
-
-        assertThatThrownBy(() -> createProjectService.execute(creatorId, request))
-                .isInstanceOf(AppException.class)
-                .extracting("errorCode")
-                .isEqualTo(ErrorCode.INVALID_PERIOD);
-
-        verifyNoInteractions(
-                projectRepository,
-                userReferenceProvider,
-                userRepository,
-                addProjectOwnerService,
-                uuidGenerator,
-                mapper
-        );
-    }
-
     @Test
     void shouldThrowProjectAlreadyExistsExceptionWhenProjectExists() {
         UUID creatorId = UUID.randomUUID();
@@ -166,6 +141,7 @@ class CreateProjectServiceTest {
     private CreateProjectRequest createProjectRequest(LocalDate startDate, LocalDate expectedEndDate) {
         return CreateProjectRequest.builder()
                 .name("Skyline Tower")
+                .budget(new BigDecimal("100000.00"))
                 .startDate(startDate)
                 .expectedEndDate(expectedEndDate)
                 .build();

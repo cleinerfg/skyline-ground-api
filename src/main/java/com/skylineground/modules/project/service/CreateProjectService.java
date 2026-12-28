@@ -17,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 @Service
@@ -33,11 +32,6 @@ public class CreateProjectService {
 
     @Transactional
     public ProjectResponse execute(UUID creatorId, CreateProjectRequest request) {
-        validateDates(
-                request.startDate(),
-                request.expectedEndDate()
-        );
-
         projectRepository.findDuplicate(
                 creatorId,
                 request.name(),
@@ -45,7 +39,6 @@ public class CreateProjectService {
         ).ifPresent(existingId -> {
             throw new ProjectAlreadyExistsException(existingId);
         });
-
 
         User creator = userReferenceProvider.provide(creatorId);
 
@@ -62,14 +55,5 @@ public class CreateProjectService {
                 savedProject,
                 creatorSummary
         );
-    }
-
-    private void validateDates(LocalDate startDate, LocalDate expectedEndDate) {
-        if (startDate.isAfter(expectedEndDate)) {
-            throw AppException.invalidPeriod(
-                    startDate.toString(),
-                    expectedEndDate.toString()
-            );
-        }
     }
 }
