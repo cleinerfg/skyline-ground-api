@@ -1,6 +1,5 @@
 package com.skylineground.modules.project;
 
-import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.dto.CreateProjectRequest;
 import com.skylineground.modules.project.dto.ProjectResponse;
@@ -50,9 +49,10 @@ class ProjectMapperTest {
     @Test
     void shouldMapEntityToResponse() {
         Project entity = mock(Project.class);
-        UserResponse creatorSummary = mock(UserResponse.class);
+        User creator = mock(User.class);
 
         UUID id = UUID.randomUUID();
+        UUID creatorId = UUID.randomUUID();
 
         BigDecimal budget = new BigDecimal("250000.00");
         LocalDate startDate = LocalDate.of(2026, 1, 10);
@@ -67,8 +67,10 @@ class ProjectMapperTest {
         when(entity.getExpectedEndDate()).thenReturn(expectedEndDate);
         when(entity.getEndDate()).thenReturn(endDate);
         when(entity.isFinished()).thenReturn(true);
+        when(entity.getCreator()).thenReturn(creator);
+        when(creator.getId()).thenReturn(creatorId);
 
-        ProjectResponse result = mapper.toResponse(entity, creatorSummary);
+        ProjectResponse result = mapper.toResponse(entity);
 
         assertThat(result.id()).isEqualTo(id);
         assertThat(result.name()).isEqualTo("Project Alpha");
@@ -78,6 +80,6 @@ class ProjectMapperTest {
         assertThat(result.expectedEndDate()).isEqualTo(expectedEndDate);
         assertThat(result.endDate()).isEqualTo(endDate);
         assertThat(result.isFinished()).isTrue();
-        assertThat(result.creator()).isSameAs(creatorSummary);
+        assertThat(result.creatorId()).isEqualTo(creatorId);
     }
 }

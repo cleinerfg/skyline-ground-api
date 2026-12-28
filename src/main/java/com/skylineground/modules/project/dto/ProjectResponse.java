@@ -1,6 +1,5 @@
 package com.skylineground.modules.project.dto;
 
-import com.skylineground.modules.identity.user.dto.UserResponse;
 import lombok.Builder;
 
 import java.math.BigDecimal;
@@ -17,6 +16,6 @@ public record ProjectResponse(
         LocalDate expectedEndDate,
         LocalDate endDate,
         boolean isFinished,
-        UserResponse creator
+        UUID creatorId
 ) {
 }

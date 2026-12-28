@@ -1,6 +1,5 @@
 package com.skylineground.modules.project.service;
 
-import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.identity.user.persistence.UserRepository;
@@ -12,7 +11,6 @@ import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectRepository;
 import com.skylineground.modules.projectmember.service.AddProjectOwnerService;
 import com.skylineground.shared.config.uuid.UuidGenerator;
-import com.skylineground.shared.exception.AppException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,13 +45,6 @@ public class CreateProjectService {
 
         addProjectOwnerService.execute(savedProject, creator);
 
-        UserResponse creatorSummary = userRepository
-                .findSummaryById(creatorId)
-                .orElseThrow(() -> AppException.resourceNotFound("User", creatorId));
-
-        return mapper.toResponse(
-                savedProject,
-                creatorSummary
-        );
+        return mapper.toResponse(savedProject);
     }
 }
