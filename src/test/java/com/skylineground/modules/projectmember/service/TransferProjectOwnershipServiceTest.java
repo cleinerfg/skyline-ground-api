@@ -1,5 +1,7 @@
 package com.skylineground.modules.projectmember.service;
 
+import com.skylineground.modules.project.exception.ProjectFinishedException;
+import com.skylineground.modules.project.provider.ProjectWritableProvider;
 import com.skylineground.modules.projectmember.ProjectMemberMapper;
 import com.skylineground.modules.projectmember.constant.ProjectRole;
 import com.skylineground.modules.projectmember.dto.ProjectMemberResponse;
@@ -38,6 +40,8 @@ class TransferProjectOwnershipServiceTest {
     @Mock
     private ProjectPermissionChecker permissionChecker;
     @Mock
+    private ProjectWritableProvider projectWritableProvider;
+    @Mock
     private ProjectMemberReferenceProvider projectMemberReferenceProvider;
     @Mock
     private AddProjectMemberRoleHistoryService addProjectMemberRoleHistoryService;
@@ -61,9 +65,35 @@ class TransferProjectOwnershipServiceTest {
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
 
-        verifyNoInteractions(membershipFinder, permissionChecker,
-                projectMemberReferenceProvider, addProjectMemberRoleHistoryService, mapper);
+        verifyNoInteractions(
+                projectWritableProvider,
+                membershipFinder,
+                permissionChecker,
+                projectMemberReferenceProvider,
+                addProjectMemberRoleHistoryService,
+                mapper
+        );
         verifyNoMoreInteractions(repository);
+    }
+
+    @Test
+    void shouldThrowWhenProjectIsFinished() {
+        givenExistingNewOwner();
+        ProjectFinishedException finishedException = new ProjectFinishedException(projectId);
+        doThrow(finishedException).when(projectWritableProvider).ensureWritable(projectId);
+
+        assertThatThrownBy(() -> service.execute(newOwnerMemberId, currentOwnerUserId))
+                .isSameAs(finishedException);
+
+        verify(projectWritableProvider).ensureWritable(projectId);
+        verifyNoInteractions(
+                membershipFinder,
+                permissionChecker,
+                projectMemberReferenceProvider,
+                addProjectMemberRoleHistoryService,
+                mapper
+        );
+        verifyNothingChanged();
     }
 
     @Test
@@ -77,6 +107,7 @@ class TransferProjectOwnershipServiceTest {
         assertThatThrownBy(() -> service.execute(newOwnerMemberId, currentOwnerUserId))
                 .isSameAs(denied);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verify(permissionChecker).checkCanChangeMemberRole(null);
         verifyNothingChanged();
     }
@@ -92,6 +123,7 @@ class TransferProjectOwnershipServiceTest {
         assertThatThrownBy(() -> service.execute(newOwnerMemberId, currentOwnerUserId))
                 .isSameAs(denied);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verifyNothingChanged();
     }
 
@@ -105,6 +137,7 @@ class TransferProjectOwnershipServiceTest {
         assertThatThrownBy(() -> service.execute(newOwnerMemberId, currentOwnerUserId))
                 .isInstanceOf(OwnerCannotChangeOwnRoleException.class);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verifyNothingChanged();
     }
 
@@ -125,6 +158,7 @@ class TransferProjectOwnershipServiceTest {
         ProjectMemberResponse result = service.execute(newOwnerMemberId, currentOwnerUserId);
 
         assertThat(result).isSameAs(response);
+        verify(projectWritableProvider).ensureWritable(projectId);
         verify(permissionChecker).checkCanChangeMemberRole(membership);
 
         InOrder order = inOrder(currentOwner, newOwner, repository, addProjectMemberRoleHistoryService);
