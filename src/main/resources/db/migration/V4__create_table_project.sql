@@ -22,3 +22,7 @@ CREATE TABLE project
 
 CREATE UNIQUE INDEX uk_project_creator_name_start
     ON project (creator_id, lower(name), start_date);
+
+CREATE INDEX idx_project_active
+    ON project (id)
+    WHERE end_date IS NULL;
