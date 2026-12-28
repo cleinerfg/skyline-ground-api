@@ -1,7 +1,6 @@
 package com.skylineground.modules.project.dto;
 
 import com.skylineground.modules.identity.user.dto.UserResponse;
-import com.skylineground.modules.project.constant.ProjectStatus;
 import lombok.Builder;
 
 import java.time.LocalDate;
@@ -12,10 +11,10 @@ public record ProjectResponse(
         UUID id,
         String name,
         String description,
-        ProjectStatus status,
         LocalDate startDate,
         LocalDate expectedEndDate,
         LocalDate endDate,
+        boolean isFinished,
         UserResponse creator
 ) {
 }

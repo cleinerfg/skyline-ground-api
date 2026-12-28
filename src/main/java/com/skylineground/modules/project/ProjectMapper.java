@@ -28,10 +28,10 @@ public class ProjectMapper {
                 .id(entity.getId())
                 .name(entity.getName())
                 .description(entity.getDescription())
-                .status(entity.getStatus())
                 .startDate(entity.getStartDate())
                 .expectedEndDate(entity.getExpectedEndDate())
                 .endDate(entity.getEndDate())
+                .isFinished(entity.isFinished())
                 .creator(creatorSummary)
                 .build();
     }
