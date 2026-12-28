@@ -1,6 +1,7 @@
 package com.skylineground.modules.project.persistence;
 
 import com.skylineground.modules.identity.user.persistence.User;
+import com.skylineground.modules.project.exception.InvalidProjectBudgetException;
 import com.skylineground.shared.persistence.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -31,6 +33,10 @@ public class Project extends BaseEntity {
     @Setter
     @Column(name = "description")
     private String description;
+
+    @NotNull
+    @Column(name = "budget", nullable = false, precision = 12, scale = 2)
+    private BigDecimal budget;
 
     @NotNull
     @Setter
@@ -59,6 +65,7 @@ public class Project extends BaseEntity {
             UUID id,
             String name,
             String description,
+            BigDecimal budget,
             LocalDate startDate,
             LocalDate expectedEndDate,
             User creator
@@ -66,6 +73,7 @@ public class Project extends BaseEntity {
         super(id);
         this.name = name;
         this.description = description;
+        this.budget = budget;
         this.startDate = startDate;
         this.expectedEndDate = expectedEndDate;
         this.creator = creator;
@@ -77,5 +85,16 @@ public class Project extends BaseEntity {
 
     public void finish() {
         this.endDate = LocalDate.now(ZoneOffset.UTC);
+    }
+
+    public void updateBudget(BigDecimal budget) {
+        validateBudget(budget);
+        this.budget = budget;
+    }
+
+    private void validateBudget(BigDecimal budget) {
+        if (budget == null || budget.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidProjectBudgetException(budget);
+        }
     }
 }

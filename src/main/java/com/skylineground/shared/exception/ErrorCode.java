@@ -37,6 +37,7 @@ public enum ErrorCode {
 
     // Project
     PROJECT_ALREADY_EXISTS(HttpStatus.CONFLICT, ErrorCategory.BUSINESS_RULE_VIOLATION),
+    INVALID_PROJECT_BUDGET(HttpStatus.BAD_REQUEST, ErrorCategory.BUSINESS_RULE_VIOLATION),
 
     // Project Solicitation
     PROJECT_SOLICITATION_ALREADY_PENDING(HttpStatus.CONFLICT, ErrorCategory.BUSINESS_RULE_VIOLATION),
