@@ -3,7 +3,7 @@ package com.skylineground.modules.projectsolicitation.service;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.project.persistence.Project;
-import com.skylineground.modules.project.persistence.ProjectReferenceProvider;
+import com.skylineground.modules.project.provider.ProjectWritableProvider;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationCreatedResponse;
@@ -39,7 +39,7 @@ class CreateProjectSolicitationServiceTest {
     private UserReferenceProvider userReferenceProvider;
 
     @Mock
-    private ProjectReferenceProvider projectReferenceProvider;
+    private ProjectWritableProvider projectWritableProvider;
 
     @Mock
     private UuidGenerator uuidGenerator;
@@ -63,7 +63,7 @@ class CreateProjectSolicitationServiceTest {
         ProjectSolicitationCreatedResponse expectedResponse =
                 mock(ProjectSolicitationCreatedResponse.class);
 
-        when(projectReferenceProvider.provideOrThrow(projectId)).thenReturn(project);
+        when(projectWritableProvider.loadWritableReference(projectId)).thenReturn(project);
         when(uuidGenerator.generate()).thenReturn(solicitationId);
         when(userReferenceProvider.provide(userId)).thenReturn(user);
         when(repository.save(any(ProjectSolicitation.class)))
@@ -88,7 +88,7 @@ class CreateProjectSolicitationServiceTest {
 
         assertThat(result).isSameAs(expectedResponse);
 
-        verify(projectReferenceProvider).provideOrThrow(projectId);
+        verify(projectWritableProvider).loadWritableReference(projectId);
         verify(solicitationValidator).checkUserIsNotProjectMember(userId, projectId);
         verify(solicitationValidator).checkExistsAlreadyPending(userId, projectId);
         verify(userReferenceProvider).provide(userId);
@@ -97,15 +97,15 @@ class CreateProjectSolicitationServiceTest {
     }
 
     @Test
-    void shouldPropagateExceptionWhenProjectDoesNotExist() {
+    void shouldPropagateExceptionWhenProjectIsNotWritable() {
         AppException exception = AppException.resourceNotFound("Project", projectId);
 
-        when(projectReferenceProvider.provideOrThrow(projectId)).thenThrow(exception);
+        when(projectWritableProvider.loadWritableReference(projectId)).thenThrow(exception);
 
         assertThatThrownBy(() -> service.execute(userId, projectId))
                 .isSameAs(exception);
 
-        verify(projectReferenceProvider).provideOrThrow(projectId);
+        verify(projectWritableProvider).loadWritableReference(projectId);
 
         verifyNoInteractions(
                 solicitationValidator,
@@ -121,7 +121,7 @@ class CreateProjectSolicitationServiceTest {
         Project project = mock(Project.class);
         RuntimeException exception = new RuntimeException("Validation failed.");
 
-        when(projectReferenceProvider.provideOrThrow(projectId)).thenReturn(project);
+        when(projectWritableProvider.loadWritableReference(projectId)).thenReturn(project);
 
         doThrow(exception).when(solicitationValidator)
                 .checkUserIsNotProjectMember(userId, projectId);
@@ -129,7 +129,7 @@ class CreateProjectSolicitationServiceTest {
         assertThatThrownBy(() -> service.execute(userId, projectId))
                 .isSameAs(exception);
 
-        verify(projectReferenceProvider).provideOrThrow(projectId);
+        verify(projectWritableProvider).loadWritableReference(projectId);
         verify(solicitationValidator).checkUserIsNotProjectMember(userId, projectId);
         verify(solicitationValidator, never())
                 .checkExistsAlreadyPending(any(), any());
