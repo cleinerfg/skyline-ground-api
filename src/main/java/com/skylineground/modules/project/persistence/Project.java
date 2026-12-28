@@ -1,7 +1,8 @@
 package com.skylineground.modules.project.persistence;
 
 import com.skylineground.modules.identity.user.persistence.User;
-import com.skylineground.modules.project.constant.ProjectStatus;
+import com.skylineground.modules.project.exception.InvalidProjectBudgetException;
+import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.persistence.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -10,12 +11,12 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.hibernate.type.SqlTypes;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 @Entity
@@ -35,10 +36,8 @@ public class Project extends BaseEntity {
     private String description;
 
     @NotNull
-    @Setter
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "status", nullable = false, columnDefinition = "project_status")
-    private ProjectStatus status = ProjectStatus.PLANNING;
+    @Column(name = "budget", nullable = false, precision = 12, scale = 2)
+    private BigDecimal budget;
 
     @NotNull
     @Setter
@@ -48,8 +47,7 @@ public class Project extends BaseEntity {
     @Setter
     @Column(name = "expected_end_date")
     private LocalDate expectedEndDate;
-
-    @Setter
+    
     @Column(name = "end_date")
     private LocalDate endDate;
 
@@ -67,15 +65,47 @@ public class Project extends BaseEntity {
             UUID id,
             String name,
             String description,
+            BigDecimal budget,
             LocalDate startDate,
             LocalDate expectedEndDate,
             User creator
     ) {
         super(id);
+        validateBudget(budget);
+        validateDates(startDate, expectedEndDate);
         this.name = name;
         this.description = description;
+        this.budget = budget;
         this.startDate = startDate;
         this.expectedEndDate = expectedEndDate;
         this.creator = creator;
+    }
+
+    public boolean isFinished() {
+        return this.endDate != null;
+    }
+
+    public void finish() {
+        this.endDate = LocalDate.now(ZoneOffset.UTC);
+    }
+
+    public void updateBudget(BigDecimal budget) {
+        validateBudget(budget);
+        this.budget = budget;
+    }
+
+    private void validateBudget(BigDecimal budget) {
+        if (budget == null || budget.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidProjectBudgetException(budget);
+        }
+    }
+
+    private static void validateDates(LocalDate startDate, LocalDate expectedEndDate) {
+        if (startDate != null && expectedEndDate != null && startDate.isAfter(expectedEndDate)) {
+            throw AppException.invalidPeriod(
+                    startDate.toString(),
+                    expectedEndDate.toString()
+            );
+        }
     }
 }

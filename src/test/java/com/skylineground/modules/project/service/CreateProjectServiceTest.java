@@ -1,9 +1,7 @@
 package com.skylineground.modules.project.service;
 
-import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
-import com.skylineground.modules.identity.user.persistence.UserRepository;
 import com.skylineground.modules.project.ProjectMapper;
 import com.skylineground.modules.project.dto.CreateProjectRequest;
 import com.skylineground.modules.project.dto.ProjectResponse;
@@ -12,8 +10,6 @@ import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectRepository;
 import com.skylineground.modules.projectmember.service.AddProjectOwnerService;
 import com.skylineground.shared.config.uuid.UuidGenerator;
-import com.skylineground.shared.exception.AppException;
-import com.skylineground.shared.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
@@ -21,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,9 +31,6 @@ class CreateProjectServiceTest {
 
     @Mock
     private ProjectRepository projectRepository;
-
-    @Mock
-    private UserRepository userRepository;
 
     @Mock
     private UserReferenceProvider userReferenceProvider;
@@ -65,7 +59,6 @@ class CreateProjectServiceTest {
         User creatorMock = mock(User.class);
         Project project = new Project();
         Project savedProject = new Project();
-        UserResponse creatorSummaryMock = mock(UserResponse.class);
         ProjectResponse expectedResponse = mock(ProjectResponse.class);
 
         when(projectRepository.findDuplicate(
@@ -78,8 +71,7 @@ class CreateProjectServiceTest {
         when(userReferenceProvider.provide(creatorId)).thenReturn(creatorMock);
         when(mapper.toEntity(id, request, creatorMock)).thenReturn(project);
         when(projectRepository.save(project)).thenReturn(savedProject);
-        when(userRepository.findSummaryById(creatorId)).thenReturn(Optional.of(creatorSummaryMock));
-        when(mapper.toResponse(savedProject, creatorSummaryMock)).thenReturn(expectedResponse);
+        when(mapper.toResponse(savedProject)).thenReturn(expectedResponse);
 
         ProjectResponse response = createProjectService.execute(creatorId, request);
 
@@ -96,36 +88,11 @@ class CreateProjectServiceTest {
         verify(userReferenceProvider).provide(creatorId);
         verify(mapper).toEntity(id, request, creatorMock);
         verify(projectRepository).save(project);
-        verify(userRepository).findSummaryById(creatorId);
-        verify(mapper).toResponse(savedProject, creatorSummaryMock);
+        verify(mapper).toResponse(savedProject);
 
         InOrder inOrder = inOrder(projectRepository, addProjectOwnerService);
         inOrder.verify(projectRepository).save(project);
         inOrder.verify(addProjectOwnerService).execute(savedProject, creatorMock);
-    }
-
-
-    @Test
-    void shouldThrowAppExceptionWhenDatesAreInvalid() {
-        UUID creatorId = UUID.randomUUID();
-        LocalDate startDate = LocalDate.now().plusDays(10);
-        LocalDate expectedEndDate = LocalDate.now();
-
-        CreateProjectRequest request = createProjectRequest(startDate, expectedEndDate);
-
-        assertThatThrownBy(() -> createProjectService.execute(creatorId, request))
-                .isInstanceOf(AppException.class)
-                .extracting("errorCode")
-                .isEqualTo(ErrorCode.INVALID_PERIOD);
-
-        verifyNoInteractions(
-                projectRepository,
-                userReferenceProvider,
-                userRepository,
-                addProjectOwnerService,
-                uuidGenerator,
-                mapper
-        );
     }
 
     @Test
@@ -156,7 +123,6 @@ class CreateProjectServiceTest {
         verifyNoMoreInteractions(projectRepository);
         verifyNoInteractions(
                 userReferenceProvider,
-                userRepository,
                 addProjectOwnerService,
                 uuidGenerator,
                 mapper
@@ -166,6 +132,7 @@ class CreateProjectServiceTest {
     private CreateProjectRequest createProjectRequest(LocalDate startDate, LocalDate expectedEndDate) {
         return CreateProjectRequest.builder()
                 .name("Skyline Tower")
+                .budget(new BigDecimal("100000.00"))
                 .startDate(startDate)
                 .expectedEndDate(expectedEndDate)
                 .build();

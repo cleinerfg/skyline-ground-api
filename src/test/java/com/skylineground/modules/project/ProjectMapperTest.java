@@ -1,13 +1,12 @@
 package com.skylineground.modules.project;
 
-import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
-import com.skylineground.modules.project.constant.ProjectStatus;
 import com.skylineground.modules.project.dto.CreateProjectRequest;
 import com.skylineground.modules.project.dto.ProjectResponse;
 import com.skylineground.modules.project.persistence.Project;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -17,8 +16,6 @@ import static org.mockito.Mockito.when;
 
 class ProjectMapperTest {
 
-    private static final ProjectStatus DEFAULT_STATUS = ProjectStatus.PLANNING;
-
     private final ProjectMapper mapper = new ProjectMapper();
 
     @Test
@@ -26,12 +23,14 @@ class ProjectMapperTest {
         UUID id = UUID.randomUUID();
         User creator = mock(User.class);
 
+        BigDecimal budget = new BigDecimal("250000.00");
         LocalDate startDate = LocalDate.of(2026, 1, 10);
         LocalDate expectedEndDate = LocalDate.of(2026, 6, 10);
 
         CreateProjectRequest request = CreateProjectRequest.builder()
                 .name("Project Alpha")
                 .description("Project description")
+                .budget(budget)
                 .startDate(startDate)
                 .expectedEndDate(expectedEndDate)
                 .build();
@@ -41,7 +40,7 @@ class ProjectMapperTest {
         assertThat(result.getId()).isEqualTo(id);
         assertThat(result.getName()).isEqualTo(request.name());
         assertThat(result.getDescription()).isEqualTo(request.description());
-        assertThat(result.getStatus()).isEqualTo(DEFAULT_STATUS);
+        assertThat(result.getBudget()).isEqualByComparingTo(budget);
         assertThat(result.getStartDate()).isEqualTo(request.startDate());
         assertThat(result.getExpectedEndDate()).isEqualTo(request.expectedEndDate());
         assertThat(result.getCreator()).isSameAs(creator);
@@ -50,11 +49,12 @@ class ProjectMapperTest {
     @Test
     void shouldMapEntityToResponse() {
         Project entity = mock(Project.class);
-        UserResponse creatorSummary = mock(UserResponse.class);
+        User creator = mock(User.class);
 
         UUID id = UUID.randomUUID();
-        ProjectStatus status = ProjectStatus.COMPLETED;
+        UUID creatorId = UUID.randomUUID();
 
+        BigDecimal budget = new BigDecimal("250000.00");
         LocalDate startDate = LocalDate.of(2026, 1, 10);
         LocalDate expectedEndDate = LocalDate.of(2026, 6, 10);
         LocalDate endDate = LocalDate.of(2026, 5, 20);
@@ -62,20 +62,24 @@ class ProjectMapperTest {
         when(entity.getId()).thenReturn(id);
         when(entity.getName()).thenReturn("Project Alpha");
         when(entity.getDescription()).thenReturn("Project description");
+        when(entity.getBudget()).thenReturn(budget);
         when(entity.getStartDate()).thenReturn(startDate);
         when(entity.getExpectedEndDate()).thenReturn(expectedEndDate);
         when(entity.getEndDate()).thenReturn(endDate);
-        when(entity.getStatus()).thenReturn(status);
+        when(entity.isFinished()).thenReturn(true);
+        when(entity.getCreator()).thenReturn(creator);
+        when(creator.getId()).thenReturn(creatorId);
 
-        ProjectResponse result = mapper.toResponse(entity, creatorSummary);
+        ProjectResponse result = mapper.toResponse(entity);
 
         assertThat(result.id()).isEqualTo(id);
         assertThat(result.name()).isEqualTo("Project Alpha");
         assertThat(result.description()).isEqualTo("Project description");
-        assertThat(result.status()).isEqualTo(status);
+        assertThat(result.budget()).isEqualByComparingTo(budget);
         assertThat(result.startDate()).isEqualTo(startDate);
         assertThat(result.expectedEndDate()).isEqualTo(expectedEndDate);
         assertThat(result.endDate()).isEqualTo(endDate);
-        assertThat(result.creator()).isSameAs(creatorSummary);
+        assertThat(result.isFinished()).isTrue();
+        assertThat(result.creatorId()).isEqualTo(creatorId);
     }
 }

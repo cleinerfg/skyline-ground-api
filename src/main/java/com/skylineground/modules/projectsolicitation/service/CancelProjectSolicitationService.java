@@ -1,5 +1,6 @@
 package com.skylineground.modules.projectsolicitation.service;
 
+import com.skylineground.modules.project.provider.ProjectWritableProvider;
 import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
@@ -16,6 +17,7 @@ import java.util.UUID;
 public class CancelProjectSolicitationService {
 
     private final ProjectSolicitationRepository repository;
+    private final ProjectWritableProvider projectWritableProvider;
     private final ProjectSolicitationValidator solicitationValidator;
 
     @Transactional
@@ -27,6 +29,7 @@ public class CancelProjectSolicitationService {
                         solicitationId
                 ));
 
+        projectWritableProvider.ensureWritable(solicitation.getProject().getId());
         validateOwnership(userId, solicitation);
 
         solicitationValidator.checkStatusIsPending(solicitation);

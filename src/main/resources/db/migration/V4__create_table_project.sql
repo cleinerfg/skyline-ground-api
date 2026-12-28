@@ -3,7 +3,7 @@ CREATE TABLE project
     id                UUID           PRIMARY KEY,
     name              VARCHAR(255)   NOT NULL,
     description       TEXT,
-    status            project_status NOT NULL DEFAULT 'PLANNING',
+    budget            NUMERIC(12, 2) NOT NULL,
     start_date        DATE           NOT NULL,
     expected_end_date DATE,
     end_date          DATE,
@@ -20,12 +20,12 @@ CREATE TABLE project
         AND (end_date IS NULL OR end_date >= start_date)
     ),
 
-    CONSTRAINT chk_project_end_date_matches_status CHECK (
-        (status IN ('COMPLETED', 'CANCELED')) = (end_date IS NOT NULL)
-    )
+    CONSTRAINT chk_project_budget CHECK (budget >= 0)
 );
-
-CREATE INDEX idx_project_status ON project (status);
 
 CREATE UNIQUE INDEX uk_project_creator_name_start
     ON project (creator_id, lower(name), start_date);
+
+CREATE INDEX idx_project_active
+    ON project (id)
+    WHERE end_date IS NULL;

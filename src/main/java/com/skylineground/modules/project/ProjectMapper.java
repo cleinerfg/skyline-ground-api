@@ -1,6 +1,5 @@
 package com.skylineground.modules.project;
 
-import com.skylineground.modules.identity.user.dto.UserResponse;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.dto.CreateProjectRequest;
 import com.skylineground.modules.project.dto.ProjectResponse;
@@ -17,22 +16,24 @@ public class ProjectMapper {
                 .id(id)
                 .name(request.name())
                 .description(request.description())
+                .budget(request.budget())
                 .startDate(request.startDate())
                 .expectedEndDate(request.expectedEndDate())
                 .creator(creator)
                 .build();
     }
 
-    public ProjectResponse toResponse(Project entity, UserResponse creatorSummary) {
+    public ProjectResponse toResponse(Project entity) {
         return ProjectResponse.builder()
                 .id(entity.getId())
                 .name(entity.getName())
                 .description(entity.getDescription())
-                .status(entity.getStatus())
+                .budget(entity.getBudget())
                 .startDate(entity.getStartDate())
                 .expectedEndDate(entity.getExpectedEndDate())
                 .endDate(entity.getEndDate())
-                .creator(creatorSummary)
+                .isFinished(entity.isFinished())
+                .creatorId(entity.getCreator().getId())
                 .build();
     }
 }

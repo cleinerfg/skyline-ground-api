@@ -21,4 +21,11 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
             @Param("name") String name,
             @Param("startDate") LocalDate startDate
     );
+
+    @Query("""
+            SELECT CASE WHEN p.endDate IS NOT NULL THEN true ELSE false END
+            FROM Project p
+            WHERE p.id = :id
+            """)
+    Optional<Boolean> isFinishedById(@Param("id") UUID id);
 }

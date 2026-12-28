@@ -2,7 +2,7 @@ package com.skylineground.modules.projectsolicitation.service;
 
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.project.persistence.Project;
-import com.skylineground.modules.project.persistence.ProjectReferenceProvider;
+import com.skylineground.modules.project.provider.ProjectWritableProvider;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationCreatedResponse;
 import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
@@ -22,14 +22,14 @@ public class CreateProjectSolicitationService {
     private final ProjectSolicitationRepository repository;
     private final ProjectSolicitationValidator solicitationValidator;
     private final UserReferenceProvider userReferenceProvider;
-    private final ProjectReferenceProvider projectReferenceProvider;
+    private final ProjectWritableProvider projectWritableProvider;
     private final UuidGenerator uuidGenerator;
     private final ProjectSolicitationMapper mapper;
 
     @Transactional
     public ProjectSolicitationCreatedResponse execute(UUID userId, UUID projectId) {
 
-        Project project = projectReferenceProvider.provideOrThrow(projectId);
+        Project project = projectWritableProvider.loadWritableReference(projectId);
 
         solicitationValidator.checkUserIsNotProjectMember(userId, projectId);
         solicitationValidator.checkExistsAlreadyPending(userId, projectId);

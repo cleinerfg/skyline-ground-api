@@ -3,6 +3,7 @@ package com.skylineground.modules.projectsolicitation.service;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
 import com.skylineground.modules.project.persistence.Project;
+import com.skylineground.modules.project.provider.ProjectWritableProvider;
 import com.skylineground.modules.projectmember.constant.ProjectRole;
 import com.skylineground.modules.projectmember.persistence.membership.ProjectMembership;
 import com.skylineground.modules.projectmember.persistence.membership.ProjectMembershipFinder;
@@ -45,6 +46,9 @@ class RejectProjectSolicitationServiceTest {
     private ProjectPermissionChecker projectPermissionChecker;
 
     @Mock
+    private ProjectWritableProvider projectWritableProvider;
+
+    @Mock
     private UserReferenceProvider userReferenceProvider;
 
     @Mock
@@ -69,6 +73,7 @@ class RejectProjectSolicitationServiceTest {
         verifyNoMoreInteractions(repository);
 
         verifyNoInteractions(
+                projectWritableProvider,
                 membershipFinder,
                 solicitationValidator,
                 projectPermissionChecker,
@@ -78,14 +83,53 @@ class RejectProjectSolicitationServiceTest {
     }
 
     @Test
-    void shouldValidateSolicitationBeforeCheckingPermission() {
+    void shouldEnsureProjectIsWritableBeforeValidatingSolicitation() {
         UUID solicitationId = UUID.randomUUID();
         UUID reviewerId = UUID.randomUUID();
+        UUID projectId = UUID.randomUUID();
 
         ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
+        Project project = mock(Project.class);
 
         when(repository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
+
+        doThrow(new RuntimeException("Project not writable."))
+                .when(projectWritableProvider)
+                .ensureWritable(projectId);
+
+        assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
+                .isInstanceOf(RuntimeException.class);
+
+        verify(projectWritableProvider).ensureWritable(projectId);
+
+        verifyNoInteractions(
+                solicitationValidator,
+                membershipFinder,
+                projectPermissionChecker,
+                userReferenceProvider,
+                mapper
+        );
+
+        verify(repository, never()).save(any());
+        verify(solicitation, never()).reject(any());
+    }
+
+    @Test
+    void shouldValidateSolicitationBeforeCheckingPermission() {
+        UUID solicitationId = UUID.randomUUID();
+        UUID reviewerId = UUID.randomUUID();
+        UUID projectId = UUID.randomUUID();
+
+        ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
+        Project project = mock(Project.class);
+
+        when(repository.findById(solicitationId))
+                .thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
 
         doThrow(new ProjectSolicitationNotPendingException(solicitationId))
                 .when(solicitationValidator)
@@ -94,6 +138,7 @@ class RejectProjectSolicitationServiceTest {
         assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
                 .isInstanceOf(ProjectSolicitationNotPendingException.class);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verify(solicitationValidator).checkStatusIsPending(solicitation);
 
         verifyNoInteractions(
@@ -104,6 +149,7 @@ class RejectProjectSolicitationServiceTest {
         );
 
         verify(repository, never()).save(any());
+        verify(solicitation, never()).reject(any());
     }
 
     @Test
@@ -129,6 +175,7 @@ class RejectProjectSolicitationServiceTest {
         assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
                 .isInstanceOf(ForbiddenAccessException.class);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker).checkCanReviewJoinSolicitation(null);
@@ -171,6 +218,7 @@ class RejectProjectSolicitationServiceTest {
         assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
                 .isInstanceOf(ForbiddenAccessException.class);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker)
@@ -216,6 +264,7 @@ class RejectProjectSolicitationServiceTest {
 
         assertThat(result).isSameAs(response);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker)
