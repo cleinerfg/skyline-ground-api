@@ -1,5 +1,7 @@
 package com.skylineground.modules.projectmember.service;
 
+import com.skylineground.modules.project.exception.ProjectFinishedException;
+import com.skylineground.modules.project.provider.ProjectWritableProvider;
 import com.skylineground.modules.projectmember.ProjectMemberMapper;
 import com.skylineground.modules.projectmember.constant.AssignableRole;
 import com.skylineground.modules.projectmember.constant.ProjectRole;
@@ -43,6 +45,8 @@ class ChangeProjectMemberRoleServiceTest {
     @Mock
     private ProjectPermissionChecker permissionChecker;
     @Mock
+    private ProjectWritableProvider projectWritableProvider;
+    @Mock
     private ProjectMemberReferenceProvider projectMemberReferenceProvider;
     @Mock
     private AddProjectMemberRoleHistoryService addProjectMemberRoleHistoryService;
@@ -66,8 +70,35 @@ class ChangeProjectMemberRoleServiceTest {
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
 
-        verifyNoInteractions(membershipFinder, permissionChecker,
-                projectMemberReferenceProvider, addProjectMemberRoleHistoryService, mapper);
+        verifyNoInteractions(
+                projectWritableProvider,
+                membershipFinder,
+                permissionChecker,
+                projectMemberReferenceProvider,
+                addProjectMemberRoleHistoryService,
+                mapper
+        );
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenProjectIsFinished() {
+        ProjectMember member = givenExistingMember();
+        ProjectFinishedException finishedException = new ProjectFinishedException(projectId);
+        doThrow(finishedException).when(projectWritableProvider).ensureWritable(projectId);
+
+        assertThatThrownBy(() -> service.execute(memberId, AssignableRole.ADMIN, assignerId))
+                .isSameAs(finishedException);
+
+        verify(projectWritableProvider).ensureWritable(projectId);
+        verifyNoInteractions(
+                membershipFinder,
+                permissionChecker,
+                projectMemberReferenceProvider,
+                addProjectMemberRoleHistoryService,
+                mapper
+        );
+        verify(member, never()).setRole(any());
         verify(repository, never()).save(any());
     }
 
@@ -82,6 +113,7 @@ class ChangeProjectMemberRoleServiceTest {
         assertThatThrownBy(() -> service.execute(memberId, AssignableRole.ADMIN, assignerId))
                 .isSameAs(denied);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verify(permissionChecker).checkCanChangeMemberRole(null);
         verifyNothingChanged(member);
     }
@@ -97,6 +129,7 @@ class ChangeProjectMemberRoleServiceTest {
         assertThatThrownBy(() -> service.execute(memberId, AssignableRole.ADMIN, assignerId))
                 .isSameAs(denied);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verifyNothingChanged(member);
     }
 
@@ -123,6 +156,7 @@ class ChangeProjectMemberRoleServiceTest {
         ProjectMemberResponse result = service.execute(memberId, requestedRole, assignerId);
 
         assertThat(result).isSameAs(response);
+        verify(projectWritableProvider).ensureWritable(projectId);
         InOrder order = inOrder(member, repository);
         order.verify(member).setRole(expectedRole);
         order.verify(repository).save(member);
@@ -139,6 +173,7 @@ class ChangeProjectMemberRoleServiceTest {
         assertThatThrownBy(() -> service.execute(memberId, AssignableRole.ADMIN, assignerId))
                 .isInstanceOf(OwnerCannotChangeOwnRoleException.class);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verifyNothingChanged(member);
     }
 
@@ -154,6 +189,7 @@ class ChangeProjectMemberRoleServiceTest {
         assertThatThrownBy(() -> service.execute(memberId, requestedRole, assignerId))
                 .isInstanceOf(ProjectMemberAlreadyHasRoleException.class);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verifyNothingChanged(member);
     }
 

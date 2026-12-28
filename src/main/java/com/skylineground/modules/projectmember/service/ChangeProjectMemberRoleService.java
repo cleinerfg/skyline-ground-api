@@ -1,5 +1,6 @@
 package com.skylineground.modules.projectmember.service;
 
+import com.skylineground.modules.project.provider.ProjectWritableProvider;
 import com.skylineground.modules.projectmember.ProjectMemberMapper;
 import com.skylineground.modules.projectmember.constant.AssignableRole;
 import com.skylineground.modules.projectmember.constant.ProjectRole;
@@ -27,6 +28,7 @@ public class ChangeProjectMemberRoleService {
     private final ProjectMemberRepository repository;
     private final ProjectMembershipFinder membershipFinder;
     private final ProjectPermissionChecker permissionChecker;
+    private final ProjectWritableProvider projectWritableProvider;
     private final ProjectMemberReferenceProvider projectMemberReferenceProvider;
     private final AddProjectMemberRoleHistoryService addProjectMemberRoleHistoryService;
     private final ProjectMemberMapper mapper;
@@ -37,6 +39,7 @@ public class ChangeProjectMemberRoleService {
                 .orElseThrow(() -> AppException.resourceNotFound("Project Member", memberId));
 
         UUID projectId = member.getProject().getId();
+        projectWritableProvider.ensureWritable(projectId);
         ProjectMembership ownerMembership = membershipFinder.findOrNull(assignerId, projectId);
         permissionChecker.checkCanChangeMemberRole(ownerMembership);
 
