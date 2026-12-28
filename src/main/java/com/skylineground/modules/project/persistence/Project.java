@@ -1,7 +1,6 @@
 package com.skylineground.modules.project.persistence;
 
 import com.skylineground.modules.identity.user.persistence.User;
-import com.skylineground.modules.project.constant.ProjectStatus;
 import com.skylineground.shared.persistence.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -10,12 +9,11 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 @Entity
@@ -33,12 +31,6 @@ public class Project extends BaseEntity {
     @Setter
     @Column(name = "description")
     private String description;
-
-    @NotNull
-    @Setter
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "status", nullable = false, columnDefinition = "project_status")
-    private ProjectStatus status = ProjectStatus.PLANNING;
 
     @NotNull
     @Setter
@@ -77,5 +69,13 @@ public class Project extends BaseEntity {
         this.startDate = startDate;
         this.expectedEndDate = expectedEndDate;
         this.creator = creator;
+    }
+
+    public boolean isFinished() {
+        return this.endDate != null;
+    }
+
+    public void finish() {
+        this.endDate = LocalDate.now(ZoneOffset.UTC);
     }
 }
