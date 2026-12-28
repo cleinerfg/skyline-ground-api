@@ -21,7 +21,7 @@ import java.net.URI;
 
 @Tag(name = "Projects", description = "Endpoints responsible for project management and creation")
 @RestController
-@RequestMapping(value = "/api/v1/projects", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/projects", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class ProjectController {
 
