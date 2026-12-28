@@ -47,8 +47,7 @@ public class Project extends BaseEntity {
     @Setter
     @Column(name = "expected_end_date")
     private LocalDate expectedEndDate;
-
-    @Setter
+    
     @Column(name = "end_date")
     private LocalDate endDate;
 
