@@ -1,6 +1,8 @@
 package com.skylineground.modules.projectsolicitation.service;
 
 import com.skylineground.modules.identity.user.persistence.User;
+import com.skylineground.modules.project.persistence.Project;
+import com.skylineground.modules.project.provider.ProjectWritableProvider;
 import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationNotPendingException;
 import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
@@ -27,10 +29,16 @@ class CancelProjectSolicitationServiceTest {
     private ProjectSolicitationRepository projectSolicitationRepository;
 
     @Mock
+    private ProjectWritableProvider projectWritableProvider;
+
+    @Mock
     private ProjectSolicitationValidator solicitationValidator;
 
     @Mock
     private ProjectSolicitation solicitation;
+
+    @Mock
+    private Project project;
 
     @Mock
     private User owner;
@@ -40,31 +48,57 @@ class CancelProjectSolicitationServiceTest {
 
     private final UUID userId = UUID.randomUUID();
     private final UUID solicitationId = UUID.randomUUID();
+    private final UUID projectId = UUID.randomUUID();
 
     @Test
     void shouldCancelSolicitationWhenPendingAndOwnedByUser() {
         when(projectSolicitationRepository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
         when(solicitation.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(userId);
 
         service.execute(userId, solicitationId);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(solicitation).cancel();
         verify(projectSolicitationRepository).save(solicitation);
     }
 
     @Test
+    void shouldThrowExceptionWhenProjectIsNotWritable() {
+        RuntimeException exception = new RuntimeException("Project not writable.");
+
+        when(projectSolicitationRepository.findById(solicitationId))
+                .thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
+        doThrow(exception).when(projectWritableProvider).ensureWritable(projectId);
+
+        assertThatThrownBy(() -> service.execute(userId, solicitationId))
+                .isSameAs(exception);
+
+        verify(projectWritableProvider).ensureWritable(projectId);
+        verifyNoInteractions(solicitationValidator, owner);
+        verify(solicitation, never()).cancel();
+        verify(projectSolicitationRepository, never()).save(any());
+    }
+
+    @Test
     void shouldThrowForbiddenAccessExceptionWhenSolicitationBelongsToAnotherUser() {
         when(projectSolicitationRepository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
         when(solicitation.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(UUID.randomUUID());
 
         assertThatThrownBy(() -> service.execute(userId, solicitationId))
                 .isInstanceOf(ForbiddenAccessException.class);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verifyNoInteractions(solicitationValidator);
         verify(solicitation, never()).cancel();
         verify(projectSolicitationRepository, never()).save(any());
@@ -74,6 +108,8 @@ class CancelProjectSolicitationServiceTest {
     void shouldThrowProjectSolicitationNotPendingExceptionWhenStatusIsNotPending() {
         when(projectSolicitationRepository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
         when(solicitation.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(userId);
 
@@ -85,6 +121,7 @@ class CancelProjectSolicitationServiceTest {
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.PROJECT_SOLICITATION_NOT_PENDING);
 
+        verify(projectWritableProvider).ensureWritable(projectId);
         verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(solicitation, never()).cancel();
         verify(projectSolicitationRepository, never()).save(any());
@@ -100,7 +137,7 @@ class CancelProjectSolicitationServiceTest {
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
 
-        verifyNoInteractions(solicitation, owner, solicitationValidator);
+        verifyNoInteractions(projectWritableProvider, project, solicitation, owner, solicitationValidator);
         verify(projectSolicitationRepository, never()).save(any());
     }
 }
