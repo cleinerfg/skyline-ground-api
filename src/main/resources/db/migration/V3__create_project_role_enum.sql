@@ -1,0 +1,1 @@
+CREATE TYPE project_role AS ENUM ('OWNER', 'ADMIN', 'CONTRIBUTOR');
