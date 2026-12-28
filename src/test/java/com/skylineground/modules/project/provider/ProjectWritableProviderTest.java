@@ -27,71 +27,99 @@ class ProjectWritableProviderTest {
     private ProjectWritableProvider provider;
 
     @Test
+    void ensureWritable_succeedsWhenProjectIsActive() {
+        UUID id = UUID.randomUUID();
+        when(projectRepository.isFinishedById(id)).thenReturn(Optional.of(false));
+
+        provider.ensureWritable(id);
+
+        verify(projectRepository).isFinishedById(id);
+    }
+
+    @Test
+    void ensureWritable_throwsNotFoundWhenProjectDoesNotExist() {
+        UUID id = UUID.randomUUID();
+        when(projectRepository.isFinishedById(id)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> provider.ensureWritable(id))
+                .isInstanceOf(AppException.class);
+    }
+
+    @Test
+    void ensureWritable_throwsProjectFinishedWhenProjectIsFinished() {
+        UUID id = UUID.randomUUID();
+        when(projectRepository.isFinishedById(id)).thenReturn(Optional.of(true));
+
+        assertThatThrownBy(() -> provider.ensureWritable(id))
+                .isInstanceOf(ProjectFinishedException.class);
+    }
+
+    @Test
     void loadWritable_returnsProjectWhenActive() {
-        UUID projectId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
         Project project = mock(Project.class);
         when(project.isFinished()).thenReturn(false);
-        when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
+        when(projectRepository.findById(id)).thenReturn(Optional.of(project));
 
-        Project result = provider.loadWritable(projectId);
+        Project result = provider.loadWritable(id);
 
         assertThat(result).isSameAs(project);
-        verify(projectRepository).findById(projectId);
+        verify(projectRepository).findById(id);
     }
 
     @Test
     void loadWritable_throwsNotFoundWhenProjectDoesNotExist() {
-        UUID projectId = UUID.randomUUID();
-        when(projectRepository.findById(projectId)).thenReturn(Optional.empty());
+        UUID id = UUID.randomUUID();
+        when(projectRepository.findById(id)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> provider.loadWritable(projectId))
+        assertThatThrownBy(() -> provider.loadWritable(id))
                 .isInstanceOf(AppException.class);
     }
 
     @Test
     void loadWritable_throwsProjectFinishedWhenProjectIsFinished() {
-        UUID projectId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
         Project project = mock(Project.class);
         when(project.isFinished()).thenReturn(true);
-        when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
+        when(projectRepository.findById(id)).thenReturn(Optional.of(project));
 
-        assertThatThrownBy(() -> provider.loadWritable(projectId))
+        assertThatThrownBy(() -> provider.loadWritable(id))
                 .isInstanceOf(ProjectFinishedException.class);
     }
 
     @Test
     void loadWritableReference_returnsProxyWhenProjectIsActive() {
-        UUID projectId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
         Project proxy = mock(Project.class);
-        when(projectRepository.isFinishedById(projectId)).thenReturn(Optional.of(false));
-        when(projectRepository.getReferenceById(projectId)).thenReturn(proxy);
+        when(projectRepository.isFinishedById(id)).thenReturn(Optional.of(false));
+        when(projectRepository.getReferenceById(id)).thenReturn(proxy);
 
-        Project result = provider.loadWritableReference(projectId);
+        Project result = provider.loadWritableReference(id);
 
         assertThat(result).isSameAs(proxy);
-        verify(projectRepository).isFinishedById(projectId);
-        verify(projectRepository).getReferenceById(projectId);
+        verify(projectRepository).isFinishedById(id);
+        verify(projectRepository).getReferenceById(id);
     }
 
     @Test
     void loadWritableReference_throwsNotFoundWhenProjectDoesNotExist() {
-        UUID projectId = UUID.randomUUID();
-        when(projectRepository.isFinishedById(projectId)).thenReturn(Optional.empty());
+        UUID id = UUID.randomUUID();
+        when(projectRepository.isFinishedById(id)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> provider.loadWritableReference(projectId))
+        assertThatThrownBy(() -> provider.loadWritableReference(id))
                 .isInstanceOf(AppException.class);
 
-        verify(projectRepository, never()).getReferenceById(projectId);
+        verify(projectRepository, never()).getReferenceById(id);
     }
 
     @Test
     void loadWritableReference_throwsProjectFinishedWhenProjectIsFinished() {
-        UUID projectId = UUID.randomUUID();
-        when(projectRepository.isFinishedById(projectId)).thenReturn(Optional.of(true));
+        UUID id = UUID.randomUUID();
+        when(projectRepository.isFinishedById(id)).thenReturn(Optional.of(true));
 
-        assertThatThrownBy(() -> provider.loadWritableReference(projectId))
+        assertThatThrownBy(() -> provider.loadWritableReference(id))
                 .isInstanceOf(ProjectFinishedException.class);
 
-        verify(projectRepository, never()).getReferenceById(projectId);
+        verify(projectRepository, never()).getReferenceById(id);
     }
 }

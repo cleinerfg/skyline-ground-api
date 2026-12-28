@@ -15,24 +15,27 @@ public class ProjectWritableProvider {
 
     private final ProjectRepository projectRepository;
 
-    public Project loadWritable(UUID projectId) {
-        Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> AppException.resourceNotFound("Project", projectId));
+    public void ensureWritable(UUID id) {
+        boolean finished = projectRepository.isFinishedById(id)
+                .orElseThrow(() -> AppException.resourceNotFound("Project", id));
+
+        if (finished) {
+            throw new ProjectFinishedException(id);
+        }
+    }
+
+    public Project loadWritable(UUID id) {
+        Project project = projectRepository.findById(id)
+                .orElseThrow(() -> AppException.resourceNotFound("Project", id));
 
         if (project.isFinished()) {
-            throw new ProjectFinishedException(projectId);
+            throw new ProjectFinishedException(id);
         }
         return project;
     }
 
-    public Project loadWritableReference(UUID projectId) {
-        boolean finished = projectRepository.isFinishedById(projectId)
-                .orElseThrow(() -> AppException.resourceNotFound("Project", projectId));
-
-        if (finished) {
-            throw new ProjectFinishedException(projectId);
-        }
-
-        return projectRepository.getReferenceById(projectId);
+    public Project loadWritableReference(UUID id) {
+        ensureWritable(id);
+        return projectRepository.getReferenceById(id);
     }
 }
