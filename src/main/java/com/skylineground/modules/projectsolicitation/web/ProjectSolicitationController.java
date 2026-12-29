@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -22,7 +21,6 @@ import java.util.UUID;
 
 @Tag(name = "Project Solicitations", description = "Endpoints responsible for project solicitations")
 @RestController
-@RequestMapping(value = "/api/v1", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class ProjectSolicitationController {
 
@@ -70,7 +68,7 @@ public class ProjectSolicitationController {
     }
 
     @CancelProjectSolicitationDoc
-    @PatchMapping("/solicitations/{id}")
+    @PatchMapping("/projects/solicitations/{id}/cancel")
     public ResponseEntity<Void> cancel(
             @PathVariable UUID id
     ) {
