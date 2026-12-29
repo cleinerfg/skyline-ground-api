@@ -2,7 +2,6 @@ package com.skylineground.modules.project.service;
 
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.identity.user.persistence.UserReferenceProvider;
-import com.skylineground.modules.identity.user.persistence.UserRepository;
 import com.skylineground.modules.project.ProjectMapper;
 import com.skylineground.modules.project.dto.CreateProjectRequest;
 import com.skylineground.modules.project.dto.ProjectResponse;
@@ -22,7 +21,6 @@ import java.util.UUID;
 public class CreateProjectService {
 
     private final ProjectRepository projectRepository;
-    private final UserRepository userRepository;
     private final UserReferenceProvider userReferenceProvider;
     private final AddProjectOwnerService addProjectOwnerService;
     private final UuidGenerator uuidGenerator;
