@@ -20,7 +20,7 @@ import java.lang.annotation.Target;
 @ApiResponse(responseCode = "404", description = "Project solicitation not found")
 @ApiResponse(
         responseCode = "409",
-        description = "Project solicitation is not pending, or the project is already finished and read-only"
+        description = "Project solicitation is not pending, or the project is not active and read-only"
 )
 public @interface AcceptProjectSolicitationDoc {
 }
