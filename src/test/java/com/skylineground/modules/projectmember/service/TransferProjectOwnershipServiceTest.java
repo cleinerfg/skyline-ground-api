@@ -1,6 +1,5 @@
 package com.skylineground.modules.projectmember.service;
 
-import com.skylineground.modules.project.exception.ProjectFinishedException;
 import com.skylineground.modules.project.provider.ProjectWritableProvider;
 import com.skylineground.modules.projectmember.ProjectMemberMapper;
 import com.skylineground.modules.projectmember.constant.ProjectRole;
@@ -77,13 +76,13 @@ class TransferProjectOwnershipServiceTest {
     }
 
     @Test
-    void shouldThrowWhenProjectIsFinished() {
+    void shouldThrowWhenProjectIsNotWritable() {
         givenExistingNewOwner();
-        ProjectFinishedException finishedException = new ProjectFinishedException(projectId);
-        doThrow(finishedException).when(projectWritableProvider).ensureWritable(projectId);
+        RuntimeException exception = new RuntimeException("Project is not writable");
+        doThrow(exception).when(projectWritableProvider).ensureWritable(projectId);
 
         assertThatThrownBy(() -> service.execute(newOwnerMemberId, currentOwnerUserId))
-                .isSameAs(finishedException);
+                .isSameAs(exception);
 
         verify(projectWritableProvider).ensureWritable(projectId);
         verifyNoInteractions(
