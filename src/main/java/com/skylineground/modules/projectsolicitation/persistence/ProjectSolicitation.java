@@ -4,6 +4,7 @@ package com.skylineground.modules.projectsolicitation.persistence;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
+import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationNotPendingException;
 import com.skylineground.shared.persistence.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -65,7 +66,11 @@ public class ProjectSolicitation extends BaseEntity {
     }
 
     public void cancel() {
+        if (this.status != ProjectSolicitationStatus.PENDING) {
+            throw new ProjectSolicitationNotPendingException(getId());
+        }
         this.status = ProjectSolicitationStatus.CANCELED;
+        this.reviewer = this.user;
     }
 
     private void review(User reviewer, ProjectSolicitationStatus status) {
