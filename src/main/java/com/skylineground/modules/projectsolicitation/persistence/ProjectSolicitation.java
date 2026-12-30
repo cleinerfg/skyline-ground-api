@@ -66,16 +66,19 @@ public class ProjectSolicitation extends BaseEntity {
     }
 
     public void cancel() {
-        if (this.status != ProjectSolicitationStatus.PENDING) {
-            throw new ProjectSolicitationNotPendingException(getId());
-        }
-        this.status = ProjectSolicitationStatus.CANCELED;
-        this.reviewer = this.user;
+        review(this.user, ProjectSolicitationStatus.CANCELED);
     }
 
     private void review(User reviewer, ProjectSolicitationStatus status) {
+        ensurePendingStatus();
         this.reviewer = reviewer;
         this.status = status;
         this.reviewedAt = Instant.now();
+    }
+
+    private void ensurePendingStatus() {
+        if (this.status != ProjectSolicitationStatus.PENDING) {
+            throw new ProjectSolicitationNotPendingException(getId());
+        }
     }
 }

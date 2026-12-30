@@ -15,6 +15,84 @@ import static org.mockito.Mockito.mock;
 class ProjectSolicitationTest {
 
     @Test
+    void shouldAcceptPendingSolicitationAndSetReviewerAndTimestamp() {
+        UUID id = UUID.randomUUID();
+        Project project = mock(Project.class);
+        User user = mock(User.class);
+        User reviewer = mock(User.class);
+
+        ProjectSolicitation solicitation = ProjectSolicitation.builder()
+                .id(id)
+                .project(project)
+                .user(user)
+                .build();
+
+        solicitation.accept(reviewer);
+
+        assertThat(solicitation.getStatus()).isEqualTo(ProjectSolicitationStatus.ACCEPTED);
+        assertThat(solicitation.getReviewer()).isSameAs(reviewer);
+        assertThat(solicitation.getReviewedAt()).isNotNull();
+    }
+
+    @Test
+    void shouldThrowExceptionWhenAcceptingNonPendingSolicitation() {
+        UUID id = UUID.randomUUID();
+        Project project = mock(Project.class);
+        User user = mock(User.class);
+        User reviewer = mock(User.class);
+
+        ProjectSolicitation solicitation = ProjectSolicitation.builder()
+                .id(id)
+                .project(project)
+                .user(user)
+                .build();
+
+        solicitation.reject(reviewer);
+
+        assertThatThrownBy(() -> solicitation.accept(reviewer))
+                .isInstanceOf(ProjectSolicitationNotPendingException.class);
+    }
+
+    @Test
+    void shouldRejectPendingSolicitationAndSetReviewerAndTimestamp() {
+        UUID id = UUID.randomUUID();
+        Project project = mock(Project.class);
+        User user = mock(User.class);
+        User reviewer = mock(User.class);
+
+        ProjectSolicitation solicitation = ProjectSolicitation.builder()
+                .id(id)
+                .project(project)
+                .user(user)
+                .build();
+
+        solicitation.reject(reviewer);
+
+        assertThat(solicitation.getStatus()).isEqualTo(ProjectSolicitationStatus.REJECTED);
+        assertThat(solicitation.getReviewer()).isSameAs(reviewer);
+        assertThat(solicitation.getReviewedAt()).isNotNull();
+    }
+
+    @Test
+    void shouldThrowExceptionWhenRejectingNonPendingSolicitation() {
+        UUID id = UUID.randomUUID();
+        Project project = mock(Project.class);
+        User user = mock(User.class);
+        User reviewer = mock(User.class);
+
+        ProjectSolicitation solicitation = ProjectSolicitation.builder()
+                .id(id)
+                .project(project)
+                .user(user)
+                .build();
+
+        solicitation.accept(reviewer);
+
+        assertThatThrownBy(() -> solicitation.reject(reviewer))
+                .isInstanceOf(ProjectSolicitationNotPendingException.class);
+    }
+
+    @Test
     void shouldCancelPendingSolicitationAndSetReviewerToUser() {
         UUID id = UUID.randomUUID();
         Project project = mock(Project.class);
@@ -30,6 +108,7 @@ class ProjectSolicitationTest {
 
         assertThat(solicitation.getStatus()).isEqualTo(ProjectSolicitationStatus.CANCELED);
         assertThat(solicitation.getReviewer()).isSameAs(user);
+        assertThat(solicitation.getReviewedAt()).isNotNull();
     }
 
     @Test

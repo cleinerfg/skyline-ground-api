@@ -11,8 +11,6 @@ import com.skylineground.modules.projectmember.security.ProjectPermissionChecker
 import com.skylineground.modules.projectmember.service.AddProjectContributorService;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationAcceptedResponse;
-import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationNotPendingException;
-import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.exception.AppException;
@@ -39,9 +37,6 @@ class AcceptProjectSolicitationServiceTest {
 
     @Mock
     private ProjectMembershipFinder membershipFinder;
-
-    @Mock
-    private ProjectSolicitationValidator solicitationValidator;
 
     @Mock
     private ProjectPermissionChecker projectPermissionChecker;
@@ -76,7 +71,6 @@ class AcceptProjectSolicitationServiceTest {
         verifyNoInteractions(
                 projectWritableProvider,
                 membershipFinder,
-                solicitationValidator,
                 projectPermissionChecker,
                 addProjectContributorService,
                 userReferenceProvider,
@@ -113,7 +107,6 @@ class AcceptProjectSolicitationServiceTest {
         verify(projectWritableProvider).ensureWritable(projectId);
 
         verifyNoInteractions(
-                solicitationValidator,
                 membershipFinder,
                 projectPermissionChecker,
                 addProjectContributorService,
@@ -122,41 +115,6 @@ class AcceptProjectSolicitationServiceTest {
         );
 
         verifyNoMoreInteractions(repository);
-    }
-
-    @Test
-    void shouldValidateSolicitationBeforeCheckingPermission() {
-        UUID solicitationId = UUID.randomUUID();
-        UUID reviewerId = UUID.randomUUID();
-        UUID projectId = UUID.randomUUID();
-
-        ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
-        Project project = mock(Project.class);
-
-        when(repository.findById(solicitationId))
-                .thenReturn(Optional.of(solicitation));
-        when(solicitation.getProject()).thenReturn(project);
-        when(project.getId()).thenReturn(projectId);
-
-        doThrow(new ProjectSolicitationNotPendingException(solicitationId))
-                .when(solicitationValidator)
-                .checkStatusIsPending(solicitation);
-
-        assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
-                .isInstanceOf(ProjectSolicitationNotPendingException.class);
-
-        verify(projectWritableProvider).ensureWritable(projectId);
-        verify(solicitationValidator).checkStatusIsPending(solicitation);
-
-        verifyNoInteractions(
-                membershipFinder,
-                projectPermissionChecker,
-                addProjectContributorService,
-                userReferenceProvider,
-                mapper
-        );
-
-        verify(repository, never()).save(any());
     }
 
     @Test
@@ -183,7 +141,6 @@ class AcceptProjectSolicitationServiceTest {
                 .isInstanceOf(ForbiddenAccessException.class);
 
         verify(projectWritableProvider).ensureWritable(projectId);
-        verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker).checkCanReviewJoinSolicitation(null);
 
@@ -226,7 +183,6 @@ class AcceptProjectSolicitationServiceTest {
                 .isInstanceOf(ForbiddenAccessException.class);
 
         verify(projectWritableProvider).ensureWritable(projectId);
-        verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker)
                 .checkCanReviewJoinSolicitation(membership);
@@ -238,6 +194,32 @@ class AcceptProjectSolicitationServiceTest {
         );
 
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    void shouldPropagateExceptionWhenSolicitationIsNotPending() {
+        UUID solicitationId = UUID.randomUUID();
+        UUID reviewerId = UUID.randomUUID();
+        UUID projectId = UUID.randomUUID();
+
+        ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
+        Project project = mock(Project.class);
+        ProjectMembership membership = mock(ProjectMembership.class);
+        User reviewer = mock(User.class);
+        RuntimeException exception = mock(RuntimeException.class);
+
+        when(repository.findById(solicitationId)).thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
+        when(membershipFinder.findOrNull(reviewerId, projectId)).thenReturn(membership);
+        when(userReferenceProvider.provide(reviewerId)).thenReturn(reviewer);
+        doThrow(exception).when(solicitation).accept(reviewer);
+
+        assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
+                .isSameAs(exception);
+
+        verify(repository, never()).save(any());
+        verifyNoInteractions(addProjectContributorService, mapper);
     }
 
     @Test
@@ -284,7 +266,6 @@ class AcceptProjectSolicitationServiceTest {
         assertThat(result).isSameAs(response);
 
         verify(projectWritableProvider).ensureWritable(projectId);
-        verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker)
                 .checkCanReviewJoinSolicitation(membership);
