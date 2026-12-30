@@ -39,3 +39,7 @@ app:
     name: ${ADMIN_NAME}
     email: ${ADMIN_EMAIL}
     password: ${ADMIN_PASSWORD}
+
+logging:
+  level:
+    root: ${LOGGING_LEVEL_ROOT:error}
