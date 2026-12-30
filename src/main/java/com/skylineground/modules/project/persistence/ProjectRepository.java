@@ -1,5 +1,7 @@
 package com.skylineground.modules.project.persistence;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,9 +25,25 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
     );
 
     @Query("""
-            SELECT CASE WHEN p.endDate IS NOT NULL THEN true ELSE false END
+            SELECT CASE WHEN p.endDate IS NULL THEN true ELSE false END
             FROM Project p
             WHERE p.id = :id
             """)
-    Optional<Boolean> isFinishedById(@Param("id") UUID id);
+    Optional<Boolean> isActiveById(@Param("id") UUID id);
+
+    @Query("""
+            SELECT p
+            FROM Project p
+            WHERE p.endDate IS NULL
+              AND NOT EXISTS (
+                  SELECT pm.id
+                  FROM ProjectMember pm
+                  WHERE pm.project.id = p.id
+                    AND pm.user.id = :userId
+              )
+            """)
+    Page<Project> findAllAvailableForUser(
+            @Param("userId") UUID userId,
+            Pageable pageable
+    );
 }
