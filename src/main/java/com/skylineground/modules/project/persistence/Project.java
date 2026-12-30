@@ -2,6 +2,7 @@ package com.skylineground.modules.project.persistence;
 
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.exception.InvalidProjectBudgetException;
+import com.skylineground.modules.project.exception.ProjectNotActiveException;
 import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.persistence.BaseEntity;
 import jakarta.persistence.*;
@@ -47,7 +48,7 @@ public class Project extends BaseEntity {
     @Setter
     @Column(name = "expected_end_date")
     private LocalDate expectedEndDate;
-    
+
     @Column(name = "end_date")
     private LocalDate endDate;
 
@@ -81,11 +82,14 @@ public class Project extends BaseEntity {
         this.creator = creator;
     }
 
-    public boolean isFinished() {
-        return this.endDate != null;
+    public boolean isActive() {
+        return this.endDate == null;
     }
 
     public void finish() {
+        if (this.endDate != null) {
+            throw new ProjectNotActiveException(this.getId());
+        }
         this.endDate = LocalDate.now(ZoneOffset.UTC);
     }
 
