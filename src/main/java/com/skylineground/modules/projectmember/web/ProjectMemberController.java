@@ -48,7 +48,7 @@ public class ProjectMemberController {
     }
 
     @ChangeProjectMemberRoleDoc
-    @PatchMapping("/project-member/{memberId}/role")
+    @PatchMapping("/projects/members/{memberId}/role")
     public ResponseEntity<ProjectMemberResponse> changeRole(
             @PathVariable UUID memberId,
             @RequestBody @Valid ChangeProjectMemberRoleRequest request
@@ -65,7 +65,7 @@ public class ProjectMemberController {
     }
 
     @TransferProjectOwnershipDoc
-    @PatchMapping("/project-member/{memberId}/transfer-ownership")
+    @PatchMapping("/projects/members/{memberId}/transfer-ownership")
     public ResponseEntity<ProjectMemberResponse> transferOwnership(
             @PathVariable UUID memberId
     ) {
