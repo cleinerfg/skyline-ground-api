@@ -8,7 +8,6 @@ import com.skylineground.modules.projectmember.persistence.membership.ProjectMem
 import com.skylineground.modules.projectmember.security.ProjectPermissionChecker;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
-import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.exception.AppException;
@@ -24,7 +23,6 @@ public class RejectProjectSolicitationService {
 
     private final ProjectSolicitationRepository repository;
     private final ProjectMembershipFinder membershipFinder;
-    private final ProjectSolicitationValidator solicitationValidator;
     private final ProjectPermissionChecker projectPermissionChecker;
     private final ProjectWritableProvider projectWritableProvider;
     private final UserReferenceProvider userReferenceProvider;
@@ -40,7 +38,6 @@ public class RejectProjectSolicitationService {
 
         UUID projectId = solicitation.getProject().getId();
         projectWritableProvider.ensureWritable(projectId);
-        solicitationValidator.checkStatusIsPending(solicitation);
 
         ProjectMembership membership = membershipFinder.findOrNull(reviewerId, projectId);
         projectPermissionChecker.checkCanReviewJoinSolicitation(membership);

@@ -1,5 +1,6 @@
 package com.skylineground.modules.projectsolicitation.web;
 
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationAcceptedResponse;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationCreatedResponse;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
 import com.skylineground.modules.projectsolicitation.service.*;
@@ -81,12 +82,12 @@ public class ProjectSolicitationController {
 
     @AcceptProjectSolicitationDoc
     @PatchMapping("/projects/solicitations/{id}/accept")
-    public ResponseEntity<ProjectSolicitationDetailsResponse> accept(
+    public ResponseEntity<ProjectSolicitationAcceptedResponse> accept(
             @PathVariable UUID id
     ) {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
 
-        ProjectSolicitationDetailsResponse response =
+        ProjectSolicitationAcceptedResponse response =
                 acceptService.execute(id, payload.id());
 
         return ResponseEntity.ok(response);

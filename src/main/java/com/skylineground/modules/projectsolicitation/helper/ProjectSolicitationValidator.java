@@ -3,9 +3,7 @@ package com.skylineground.modules.projectsolicitation.helper;
 import com.skylineground.modules.projectmember.persistence.ProjectMemberRepository;
 import com.skylineground.modules.projectsolicitation.constant.ProjectSolicitationStatus;
 import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationAlreadyPendingException;
-import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationNotPendingException;
 import com.skylineground.modules.projectsolicitation.exception.UserAlreadyProjectMemberException;
-import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -20,12 +18,6 @@ public class ProjectSolicitationValidator {
 
     private final ProjectSolicitationRepository projectSolicitationRepository;
     private final ProjectMemberRepository projectMemberRepository;
-
-    public void checkStatusIsPending(ProjectSolicitation solicitation) {
-        if (solicitation.getStatus() != ProjectSolicitationStatus.PENDING) {
-            throw new ProjectSolicitationNotPendingException(solicitation.getId());
-        }
-    }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void checkExistsAlreadyPending(UUID userId, UUID projectId) {

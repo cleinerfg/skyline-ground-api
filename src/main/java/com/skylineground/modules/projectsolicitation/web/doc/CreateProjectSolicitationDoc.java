@@ -20,7 +20,7 @@ import java.lang.annotation.Target;
 @ApiResponse(
         responseCode = "409",
         description = "User is already a member of the project, already has a pending solicitation for this project, " +
-                "or the project is already finished and read-only"
+                "or the project is not active and read-only"
 )
 public @interface CreateProjectSolicitationDoc {
 }

@@ -10,8 +10,6 @@ import com.skylineground.modules.projectmember.persistence.membership.ProjectMem
 import com.skylineground.modules.projectmember.security.ProjectPermissionChecker;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
 import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
-import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationNotPendingException;
-import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.exception.AppException;
@@ -38,9 +36,6 @@ class RejectProjectSolicitationServiceTest {
 
     @Mock
     private ProjectMembershipFinder membershipFinder;
-
-    @Mock
-    private ProjectSolicitationValidator solicitationValidator;
 
     @Mock
     private ProjectPermissionChecker projectPermissionChecker;
@@ -75,7 +70,6 @@ class RejectProjectSolicitationServiceTest {
         verifyNoInteractions(
                 projectWritableProvider,
                 membershipFinder,
-                solicitationValidator,
                 projectPermissionChecker,
                 userReferenceProvider,
                 mapper
@@ -83,7 +77,7 @@ class RejectProjectSolicitationServiceTest {
     }
 
     @Test
-    void shouldEnsureProjectIsWritableBeforeValidatingSolicitation() {
+    void shouldEnsureProjectIsWritableBeforeCheckingPermission() {
         UUID solicitationId = UUID.randomUUID();
         UUID reviewerId = UUID.randomUUID();
         UUID projectId = UUID.randomUUID();
@@ -104,42 +98,6 @@ class RejectProjectSolicitationServiceTest {
                 .isInstanceOf(RuntimeException.class);
 
         verify(projectWritableProvider).ensureWritable(projectId);
-
-        verifyNoInteractions(
-                solicitationValidator,
-                membershipFinder,
-                projectPermissionChecker,
-                userReferenceProvider,
-                mapper
-        );
-
-        verify(repository, never()).save(any());
-        verify(solicitation, never()).reject(any());
-    }
-
-    @Test
-    void shouldValidateSolicitationBeforeCheckingPermission() {
-        UUID solicitationId = UUID.randomUUID();
-        UUID reviewerId = UUID.randomUUID();
-        UUID projectId = UUID.randomUUID();
-
-        ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
-        Project project = mock(Project.class);
-
-        when(repository.findById(solicitationId))
-                .thenReturn(Optional.of(solicitation));
-        when(solicitation.getProject()).thenReturn(project);
-        when(project.getId()).thenReturn(projectId);
-
-        doThrow(new ProjectSolicitationNotPendingException(solicitationId))
-                .when(solicitationValidator)
-                .checkStatusIsPending(solicitation);
-
-        assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
-                .isInstanceOf(ProjectSolicitationNotPendingException.class);
-
-        verify(projectWritableProvider).ensureWritable(projectId);
-        verify(solicitationValidator).checkStatusIsPending(solicitation);
 
         verifyNoInteractions(
                 membershipFinder,
@@ -176,7 +134,6 @@ class RejectProjectSolicitationServiceTest {
                 .isInstanceOf(ForbiddenAccessException.class);
 
         verify(projectWritableProvider).ensureWritable(projectId);
-        verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker).checkCanReviewJoinSolicitation(null);
 
@@ -219,7 +176,6 @@ class RejectProjectSolicitationServiceTest {
                 .isInstanceOf(ForbiddenAccessException.class);
 
         verify(projectWritableProvider).ensureWritable(projectId);
-        verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker)
                 .checkCanReviewJoinSolicitation(membership);
@@ -227,6 +183,32 @@ class RejectProjectSolicitationServiceTest {
         verifyNoInteractions(userReferenceProvider, mapper);
         verify(repository, never()).save(any());
         verify(solicitation, never()).reject(any());
+    }
+
+    @Test
+    void shouldPropagateExceptionWhenSolicitationIsNotPending() {
+        UUID solicitationId = UUID.randomUUID();
+        UUID reviewerId = UUID.randomUUID();
+        UUID projectId = UUID.randomUUID();
+
+        ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
+        Project project = mock(Project.class);
+        ProjectMembership membership = mock(ProjectMembership.class);
+        User reviewer = mock(User.class);
+        RuntimeException exception = mock(RuntimeException.class);
+
+        when(repository.findById(solicitationId)).thenReturn(Optional.of(solicitation));
+        when(solicitation.getProject()).thenReturn(project);
+        when(project.getId()).thenReturn(projectId);
+        when(membershipFinder.findOrNull(reviewerId, projectId)).thenReturn(membership);
+        when(userReferenceProvider.provide(reviewerId)).thenReturn(reviewer);
+        doThrow(exception).when(solicitation).reject(reviewer);
+
+        assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
+                .isSameAs(exception);
+
+        verify(repository, never()).save(any());
+        verifyNoInteractions(mapper);
     }
 
     @Test
@@ -265,7 +247,6 @@ class RejectProjectSolicitationServiceTest {
         assertThat(result).isSameAs(response);
 
         verify(projectWritableProvider).ensureWritable(projectId);
-        verify(solicitationValidator).checkStatusIsPending(solicitation);
         verify(membershipFinder).findOrNull(reviewerId, projectId);
         verify(projectPermissionChecker)
                 .checkCanReviewJoinSolicitation(membership);
