@@ -1,6 +1,8 @@
 package com.skylineground.modules.projectsolicitation.service;
 
 import com.skylineground.modules.project.provider.ProjectWritableProvider;
+import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.exception.AppException;
@@ -17,9 +19,10 @@ public class CancelProjectSolicitationService {
 
     private final ProjectSolicitationRepository repository;
     private final ProjectWritableProvider projectWritableProvider;
+    private final ProjectSolicitationMapper mapper;
 
     @Transactional
-    public void execute(UUID userId, UUID solicitationId) {
+    public ProjectSolicitationDetailsResponse execute(UUID userId, UUID solicitationId) {
         ProjectSolicitation solicitation = repository
                 .findById(solicitationId)
                 .orElseThrow(() -> AppException.resourceNotFound(
@@ -31,7 +34,7 @@ public class CancelProjectSolicitationService {
         validateOwnership(userId, solicitation);
 
         solicitation.cancel();
-        repository.save(solicitation);
+        return mapper.toDetailsResponse(repository.save(solicitation));
     }
 
     private void validateOwnership(UUID userId, ProjectSolicitation solicitation) {

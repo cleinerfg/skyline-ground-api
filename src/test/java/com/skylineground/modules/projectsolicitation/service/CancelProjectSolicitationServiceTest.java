@@ -3,6 +3,8 @@ package com.skylineground.modules.projectsolicitation.service;
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.provider.ProjectWritableProvider;
+import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.exception.AppException;
@@ -17,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
@@ -28,6 +31,9 @@ class CancelProjectSolicitationServiceTest {
 
     @Mock
     private ProjectWritableProvider projectWritableProvider;
+
+    @Mock
+    private ProjectSolicitationMapper mapper;
 
     @Mock
     private ProjectSolicitation solicitation;
@@ -47,18 +53,25 @@ class CancelProjectSolicitationServiceTest {
 
     @Test
     void shouldCancelSolicitationWhenPendingAndOwnedByUser() {
+        ProjectSolicitation savedSolicitation = mock(ProjectSolicitation.class);
+        ProjectSolicitationDetailsResponse response = mock(ProjectSolicitationDetailsResponse.class);
+
         when(projectSolicitationRepository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getProject()).thenReturn(project);
         when(project.getId()).thenReturn(projectId);
         when(solicitation.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(userId);
+        when(projectSolicitationRepository.save(solicitation)).thenReturn(savedSolicitation);
+        when(mapper.toDetailsResponse(savedSolicitation)).thenReturn(response);
 
-        service.execute(userId, solicitationId);
+        ProjectSolicitationDetailsResponse result = service.execute(userId, solicitationId);
 
+        assertThat(result).isSameAs(response);
         verify(projectWritableProvider).ensureWritable(projectId);
         verify(solicitation).cancel();
         verify(projectSolicitationRepository).save(solicitation);
+        verify(mapper).toDetailsResponse(savedSolicitation);
     }
 
     @Test
@@ -75,7 +88,7 @@ class CancelProjectSolicitationServiceTest {
                 .isSameAs(exception);
 
         verify(projectWritableProvider).ensureWritable(projectId);
-        verifyNoInteractions(owner);
+        verifyNoInteractions(owner, mapper);
         verify(solicitation, never()).cancel();
         verify(projectSolicitationRepository, never()).save(any());
     }
@@ -95,6 +108,7 @@ class CancelProjectSolicitationServiceTest {
         verify(projectWritableProvider).ensureWritable(projectId);
         verify(solicitation, never()).cancel();
         verify(projectSolicitationRepository, never()).save(any());
+        verifyNoInteractions(mapper);
     }
 
     @Test
@@ -115,6 +129,7 @@ class CancelProjectSolicitationServiceTest {
         verify(projectWritableProvider).ensureWritable(projectId);
         verify(solicitation).cancel();
         verify(projectSolicitationRepository, never()).save(any());
+        verifyNoInteractions(mapper);
     }
 
     @Test
@@ -127,7 +142,7 @@ class CancelProjectSolicitationServiceTest {
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
 
-        verifyNoInteractions(projectWritableProvider, project, solicitation, owner);
+        verifyNoInteractions(projectWritableProvider, project, solicitation, owner, mapper);
         verify(projectSolicitationRepository, never()).save(any());
     }
 }

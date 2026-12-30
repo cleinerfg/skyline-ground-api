@@ -70,14 +70,14 @@ public class ProjectSolicitationController {
 
     @CancelProjectSolicitationDoc
     @PatchMapping("/projects/solicitations/{id}/cancel")
-    public ResponseEntity<Void> cancel(
+    public ResponseEntity<ProjectSolicitationDetailsResponse> cancel(
             @PathVariable UUID id
     ) {
         TokenPayload payload = securityContextService.getAuthenticatedPayload();
 
-        cancelService.execute(payload.id(), id);
+        ProjectSolicitationDetailsResponse response = cancelService.execute(payload.id(), id);
 
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(response);
     }
 
     @AcceptProjectSolicitationDoc
