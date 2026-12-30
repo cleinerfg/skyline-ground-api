@@ -1,7 +1,6 @@
 package com.skylineground.modules.projectsolicitation.service;
 
 import com.skylineground.modules.project.provider.ProjectWritableProvider;
-import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.exception.AppException;
@@ -18,7 +17,6 @@ public class CancelProjectSolicitationService {
 
     private final ProjectSolicitationRepository repository;
     private final ProjectWritableProvider projectWritableProvider;
-    private final ProjectSolicitationValidator solicitationValidator;
 
     @Transactional
     public void execute(UUID userId, UUID solicitationId) {
@@ -31,8 +29,6 @@ public class CancelProjectSolicitationService {
 
         projectWritableProvider.ensureWritable(solicitation.getProject().getId());
         validateOwnership(userId, solicitation);
-
-        solicitationValidator.checkStatusIsPending(solicitation);
 
         solicitation.cancel();
         repository.save(solicitation);
