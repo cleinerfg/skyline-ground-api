@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,16 +32,19 @@ class AddProjectContributorServiceTest {
     private AddProjectContributorService service;
 
     @Test
-    void shouldAddUserAsProjectContributor() {
+    void shouldAddUserAsProjectContributorAndReturnId() {
         UUID memberId = UUID.randomUUID();
 
         Project project = mock(Project.class);
         User user = mock(User.class);
         User adder = mock(User.class);
+        ProjectMember savedMember = mock(ProjectMember.class);
 
         when(uuidGenerator.generate()).thenReturn(memberId);
+        when(savedMember.getId()).thenReturn(memberId);
+        when(repository.save(any(ProjectMember.class))).thenReturn(savedMember);
 
-        service.execute(project, user, adder);
+        UUID result = service.execute(project, user, adder);
 
         ArgumentCaptor<ProjectMember> captor =
                 ArgumentCaptor.forClass(ProjectMember.class);
@@ -49,6 +53,7 @@ class AddProjectContributorServiceTest {
 
         ProjectMember contributor = captor.getValue();
 
+        assertThat(result).isEqualTo(memberId);
         assertThat(contributor.getId()).isEqualTo(memberId);
         assertThat(contributor.getProject()).isSameAs(project);
         assertThat(contributor.getUser()).isSameAs(user);

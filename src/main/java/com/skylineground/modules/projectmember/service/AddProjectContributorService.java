@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class AddProjectContributorService {
@@ -18,13 +20,13 @@ public class AddProjectContributorService {
     private final UuidGenerator uuidGenerator;
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void execute(Project project, User user, User adder) {
+    public UUID execute(Project project, User user, User adder) {
         ProjectMember contributor = ProjectMember.createContributor(
                 uuidGenerator.generate(),
                 project,
                 user,
                 adder
         );
-        repository.save(contributor);
+        return repository.save(contributor).getId();
     }
 }
