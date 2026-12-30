@@ -32,7 +32,7 @@ public class ProjectMapper {
                 .startDate(entity.getStartDate())
                 .expectedEndDate(entity.getExpectedEndDate())
                 .endDate(entity.getEndDate())
-                .isFinished(entity.isFinished())
+                .isActive(entity.isActive())
                 .creatorId(entity.getCreator().getId())
                 .build();
     }

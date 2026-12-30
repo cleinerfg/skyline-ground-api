@@ -66,7 +66,7 @@ class ProjectMapperTest {
         when(entity.getStartDate()).thenReturn(startDate);
         when(entity.getExpectedEndDate()).thenReturn(expectedEndDate);
         when(entity.getEndDate()).thenReturn(endDate);
-        when(entity.isFinished()).thenReturn(true);
+        when(entity.isActive()).thenReturn(true);
         when(entity.getCreator()).thenReturn(creator);
         when(creator.getId()).thenReturn(creatorId);
 
@@ -79,7 +79,7 @@ class ProjectMapperTest {
         assertThat(result.startDate()).isEqualTo(startDate);
         assertThat(result.expectedEndDate()).isEqualTo(expectedEndDate);
         assertThat(result.endDate()).isEqualTo(endDate);
-        assertThat(result.isFinished()).isTrue();
+        assertThat(result.isActive()).isTrue();
         assertThat(result.creatorId()).isEqualTo(creatorId);
     }
 }

@@ -15,7 +15,7 @@ public record ProjectResponse(
         LocalDate startDate,
         LocalDate expectedEndDate,
         LocalDate endDate,
-        boolean isFinished,
+        boolean isActive,
         UUID creatorId
 ) {
 }
