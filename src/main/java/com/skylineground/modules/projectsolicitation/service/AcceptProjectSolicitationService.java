@@ -8,7 +8,7 @@ import com.skylineground.modules.projectmember.persistence.membership.ProjectMem
 import com.skylineground.modules.projectmember.security.ProjectPermissionChecker;
 import com.skylineground.modules.projectmember.service.AddProjectContributorService;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
-import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationAcceptedResponse;
 import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
@@ -33,7 +33,7 @@ public class AcceptProjectSolicitationService {
     private final ProjectSolicitationMapper mapper;
 
     @Transactional
-    public ProjectSolicitationDetailsResponse execute(UUID solicitationId, UUID reviewerId) {
+    public ProjectSolicitationAcceptedResponse execute(UUID solicitationId, UUID reviewerId) {
 
         ProjectSolicitation solicitation = repository.findById(solicitationId)
                 .orElseThrow(() -> AppException.resourceNotFound(
@@ -53,12 +53,12 @@ public class AcceptProjectSolicitationService {
 
         ProjectSolicitation savedProjectSolicitation = repository.save(solicitation);
 
-        addProjectContributorService.execute(
+        UUID projectMemberId = addProjectContributorService.execute(
                 savedProjectSolicitation.getProject(),
                 savedProjectSolicitation.getUser(),
                 savedProjectSolicitation.getReviewer()
         );
 
-        return mapper.toDetailsResponse(savedProjectSolicitation);
+        return mapper.toAcceptedResponse(savedProjectSolicitation, projectMemberId);
     }
 }

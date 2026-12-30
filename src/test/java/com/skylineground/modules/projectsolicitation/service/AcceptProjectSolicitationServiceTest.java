@@ -10,7 +10,7 @@ import com.skylineground.modules.projectmember.persistence.membership.ProjectMem
 import com.skylineground.modules.projectmember.security.ProjectPermissionChecker;
 import com.skylineground.modules.projectmember.service.AddProjectContributorService;
 import com.skylineground.modules.projectsolicitation.ProjectSolicitationMapper;
-import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationDetailsResponse;
+import com.skylineground.modules.projectsolicitation.dto.ProjectSolicitationAcceptedResponse;
 import com.skylineground.modules.projectsolicitation.exception.ProjectSolicitationNotPendingException;
 import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationValidator;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
@@ -245,6 +245,7 @@ class AcceptProjectSolicitationServiceTest {
         UUID solicitationId = UUID.randomUUID();
         UUID reviewerId = UUID.randomUUID();
         UUID projectId = UUID.randomUUID();
+        UUID projectMemberId = UUID.randomUUID();
 
         ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
         Project project = mock(Project.class);
@@ -257,8 +258,8 @@ class AcceptProjectSolicitationServiceTest {
         User reviewer = mock(User.class);
         User user = mock(User.class);
 
-        ProjectSolicitationDetailsResponse response =
-                mock(ProjectSolicitationDetailsResponse.class);
+        ProjectSolicitationAcceptedResponse response =
+                mock(ProjectSolicitationAcceptedResponse.class);
 
         when(repository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
@@ -272,9 +273,12 @@ class AcceptProjectSolicitationServiceTest {
         when(solicitation.getUser()).thenReturn(user);
         when(solicitation.getReviewer()).thenReturn(reviewer);
 
-        when(mapper.toDetailsResponse(solicitation)).thenReturn(response);
+        when(addProjectContributorService.execute(project, user, reviewer))
+                .thenReturn(projectMemberId);
+        when(mapper.toAcceptedResponse(solicitation, projectMemberId))
+                .thenReturn(response);
 
-        ProjectSolicitationDetailsResponse result =
+        ProjectSolicitationAcceptedResponse result =
                 service.execute(solicitationId, reviewerId);
 
         assertThat(result).isSameAs(response);
@@ -292,7 +296,7 @@ class AcceptProjectSolicitationServiceTest {
         verify(addProjectContributorService)
                 .execute(project, user, reviewer);
 
-        verify(mapper).toDetailsResponse(solicitation);
+        verify(mapper).toAcceptedResponse(solicitation, projectMemberId);
 
         verifyNoMoreInteractions(repository);
     }
