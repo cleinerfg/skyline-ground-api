@@ -2,6 +2,7 @@ package com.skylineground.modules.project.persistence;
 
 import com.skylineground.modules.identity.user.persistence.User;
 import com.skylineground.modules.project.exception.InvalidProjectBudgetException;
+import com.skylineground.modules.project.exception.ProjectNotActiveException;
 import com.skylineground.shared.exception.AppException;
 import com.skylineground.shared.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -87,8 +90,36 @@ class ProjectTest {
         assertThat(projectWith(null).getExpectedEndDate()).isNull();
     }
 
+    @Test
+    void shouldBeActiveInitiallyAndInactiveAfterFinish() {
+        Project project = projectWith(END);
+
+        assertThat(project.isActive()).isTrue();
+        assertThat(project.getEndDate()).isNull();
+
+        project.finish();
+
+        assertThat(project.isActive()).isFalse();
+        assertThat(project.getEndDate()).isEqualTo(LocalDate.now(ZoneOffset.UTC));
+    }
+
+    @Test
+    void shouldThrowProjectNotActiveExceptionWhenFinishingAlreadyInactiveProject() {
+        Project project = projectWith(END);
+
+        project.finish();
+        LocalDate originalEndDate = project.getEndDate();
+
+        assertThatThrownBy(project::finish)
+                .isInstanceOf(ProjectNotActiveException.class);
+
+        assertThat(project.isActive()).isFalse();
+        assertThat(project.getEndDate()).isEqualTo(originalEndDate);
+    }
+
     private Project projectWith(LocalDate expectedEndDate) {
         return Project.builder()
+                .id(UUID.randomUUID())
                 .name("Towers ABC")
                 .budget(BUDGET)
                 .startDate(START)

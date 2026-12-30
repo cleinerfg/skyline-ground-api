@@ -88,26 +88,28 @@ class AcceptProjectSolicitationServiceTest {
     }
 
     @Test
-    void shouldEnsureProjectIsWritableBeforeValidatingSolicitation() {
+    void shouldThrowWhenProjectIsNotWritable() {
         UUID solicitationId = UUID.randomUUID();
         UUID reviewerId = UUID.randomUUID();
         UUID projectId = UUID.randomUUID();
 
         ProjectSolicitation solicitation = mock(ProjectSolicitation.class);
         Project project = mock(Project.class);
+        RuntimeException exception = new RuntimeException("Project not writable");
 
         when(repository.findById(solicitationId))
                 .thenReturn(Optional.of(solicitation));
         when(solicitation.getProject()).thenReturn(project);
         when(project.getId()).thenReturn(projectId);
 
-        doThrow(new RuntimeException("Project not writable"))
+        doThrow(exception)
                 .when(projectWritableProvider)
                 .ensureWritable(projectId);
 
         assertThatThrownBy(() -> service.execute(solicitationId, reviewerId))
-                .isInstanceOf(RuntimeException.class);
+                .isSameAs(exception);
 
+        verify(repository).findById(solicitationId);
         verify(projectWritableProvider).ensureWritable(projectId);
 
         verifyNoInteractions(
@@ -119,7 +121,7 @@ class AcceptProjectSolicitationServiceTest {
                 mapper
         );
 
-        verify(repository, never()).save(any());
+        verifyNoMoreInteractions(repository);
     }
 
     @Test

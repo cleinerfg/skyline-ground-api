@@ -11,7 +11,6 @@ import com.skylineground.modules.projectsolicitation.helper.ProjectSolicitationV
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitation;
 import com.skylineground.modules.projectsolicitation.persistence.ProjectSolicitationRepository;
 import com.skylineground.shared.config.uuid.UuidGenerator;
-import com.skylineground.shared.exception.AppException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -98,7 +97,7 @@ class CreateProjectSolicitationServiceTest {
 
     @Test
     void shouldPropagateExceptionWhenProjectIsNotWritable() {
-        AppException exception = AppException.resourceNotFound("Project", projectId);
+        RuntimeException exception = new RuntimeException("Project is not writable.");
 
         when(projectWritableProvider.loadWritableReference(projectId)).thenThrow(exception);
 

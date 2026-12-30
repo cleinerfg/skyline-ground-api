@@ -1,6 +1,6 @@
 package com.skylineground.modules.project.provider;
 
-import com.skylineground.modules.project.exception.ProjectFinishedException;
+import com.skylineground.modules.project.exception.ProjectNotActiveException;
 import com.skylineground.modules.project.persistence.Project;
 import com.skylineground.modules.project.persistence.ProjectRepository;
 import com.skylineground.shared.exception.AppException;
@@ -16,11 +16,11 @@ public class ProjectWritableProvider {
     private final ProjectRepository projectRepository;
 
     public void ensureWritable(UUID id) {
-        boolean finished = projectRepository.isFinishedById(id)
+        boolean active = projectRepository.isActiveById(id)
                 .orElseThrow(() -> AppException.resourceNotFound("Project", id));
 
-        if (finished) {
-            throw new ProjectFinishedException(id);
+        if (!active) {
+            throw new ProjectNotActiveException(id);
         }
     }
 
@@ -28,8 +28,8 @@ public class ProjectWritableProvider {
         Project project = projectRepository.findById(id)
                 .orElseThrow(() -> AppException.resourceNotFound("Project", id));
 
-        if (project.isFinished()) {
-            throw new ProjectFinishedException(id);
+        if (!project.isActive()) {
+            throw new ProjectNotActiveException(id);
         }
         return project;
     }

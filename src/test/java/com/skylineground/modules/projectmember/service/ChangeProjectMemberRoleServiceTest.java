@@ -1,6 +1,5 @@
 package com.skylineground.modules.projectmember.service;
 
-import com.skylineground.modules.project.exception.ProjectFinishedException;
 import com.skylineground.modules.project.provider.ProjectWritableProvider;
 import com.skylineground.modules.projectmember.ProjectMemberMapper;
 import com.skylineground.modules.projectmember.constant.AssignableRole;
@@ -82,13 +81,13 @@ class ChangeProjectMemberRoleServiceTest {
     }
 
     @Test
-    void shouldThrowWhenProjectIsFinished() {
+    void shouldThrowWhenProjectIsNotWritable() {
         ProjectMember member = givenExistingMember();
-        ProjectFinishedException finishedException = new ProjectFinishedException(projectId);
-        doThrow(finishedException).when(projectWritableProvider).ensureWritable(projectId);
+        RuntimeException exception = new RuntimeException("Project is not writable");
+        doThrow(exception).when(projectWritableProvider).ensureWritable(projectId);
 
         assertThatThrownBy(() -> service.execute(memberId, AssignableRole.ADMIN, assignerId))
-                .isSameAs(finishedException);
+                .isSameAs(exception);
 
         verify(projectWritableProvider).ensureWritable(projectId);
         verifyNoInteractions(
